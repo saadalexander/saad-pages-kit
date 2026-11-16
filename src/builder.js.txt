@@ -1,0 +1,166 @@
+// Visual editor (GrapesJS) for SOS Pages. Loaded inside admin.html.
+// Exposes window.SOSBuilder = { open(page, onSave), close() }
+(function () {
+  const CDN = "https://cdnjs.cloudflare.com/ajax/libs/grapesjs/0.21.13/";
+  let editor = null, overlay = null, onSaveCb = null, loaded = false;
+
+  function loadAssets() {
+    if (loaded) return Promise.resolve();
+    return new Promise((res, rej) => {
+      const l = document.createElement("link"); l.rel = "stylesheet"; l.href = CDN + "css/grapes.min.css"; document.head.appendChild(l);
+      const s = document.createElement("script"); s.src = CDN + "grapes.min.js"; s.onload = () => { loaded = true; res(); }; s.onerror = rej; document.head.appendChild(s);
+    });
+  }
+
+  const BRAND_CSS = `
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=DM+Sans:wght@400;500;700&display=swap');
+  body{margin:0;font-family:"DM Sans",system-ui,sans-serif;color:#27272C;background:#fff;-webkit-font-smoothing:antialiased}
+  h1,h2,h3{font-family:Poppins,sans-serif;font-weight:700;margin:0 0 .4em;line-height:1.1}
+  h1{font-size:44px;text-transform:uppercase}h2{font-size:30px}h3{font-size:20px}
+  p{margin:0 0 1em;line-height:1.55;font-size:17px}
+  .sec{padding:48px 20px}.wrap{max-width:1100px;margin:0 auto}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
+  .btn{display:inline-block;background:#D2402F;color:#fff;text-decoration:none;font-weight:700;padding:16px 28px;border-radius:8px;letter-spacing:.06em;text-transform:uppercase;border:0;font:inherit;font-weight:700;cursor:pointer}
+  .card{background:#F4F4F2;border:1px solid #E3E3E0;border-radius:14px;padding:28px}
+  .card input{width:100%;box-sizing:border-box;padding:14px;border:1px solid #E3E3E0;border-radius:8px;font:inherit;font-size:16px;margin-bottom:10px}
+  .card button{width:100%;padding:18px;border:0;border-radius:8px;background:#D2402F;color:#fff;font:inherit;font-weight:700;font-size:18px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+  .fine{font-size:12px;color:#686872;margin:12px 0 0;text-align:center}
+  .label{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#686872;margin:0 0 6px}
+  .video{position:relative;padding-bottom:56.25%;background:#000;border-radius:14px;overflow:hidden}
+  .video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  img{max-width:100%;height:auto;display:block}
+  @media (max-width:820px){.cols{grid-template-columns:1fr;gap:24px}h1{font-size:32px}.sec{padding:28px 16px}}
+  `;
+
+  const BLOCKS = [
+    { id: "section", label: "Section", cat: "Layout", media: "▭", content: `<section class="sec"><div class="wrap"><p>Section content</p></div></section>` },
+    { id: "cols", label: "Two columns", cat: "Layout", media: "▯▯", content: `<div class="cols"><div><p>Left</p></div><div><p>Right</p></div></div>` },
+    { id: "spacer", label: "Spacer", cat: "Layout", media: "↕", content: `<div style="height:40px"></div>` },
+    { id: "divider", label: "Divider", cat: "Layout", media: "—", content: `<hr style="border:0;border-top:1px solid #E3E3E0;margin:24px 0">` },
+    { id: "h1", label: "Headline", cat: "Text", media: "H1", content: `<h1 id="headline">Your headline here</h1>` },
+    { id: "h2", label: "Sub-heading", cat: "Text", media: "H2", content: `<h2>A sub-heading</h2>` },
+    { id: "p", label: "Paragraph", cat: "Text", media: "¶", content: `<p>Write something here. Select text to make it bold, italic or a link.</p>` },
+    { id: "label", label: "Small label", cat: "Text", media: "ab", content: `<p class="label">Included</p>` },
+    { id: "btn", label: "Button", cat: "Elements", media: "▶", content: `<a class="btn" href="#optin">Send me day 1</a>` },
+    { id: "img", label: "Image", cat: "Elements", media: "🖼", content: { type: "image", attributes: { alt: "" } }, activate: true },
+    { id: "video", label: "Video embed", cat: "Elements", media: "▶︎", content: `<div class="video"><iframe src="" allow="autoplay; fullscreen" allowfullscreen></iframe></div>` },
+    { id: "form", label: "Opt-in form", cat: "Elements", media: "✉", content: `<div class="card"><h3>Send me day 1</h3><form id="optin" novalidate><input type="text" name="name" placeholder="Name" autocomplete="name"><input type="email" name="email" placeholder="Email address" autocomplete="email" required><input type="text" name="website" value="" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;opacity:0;height:0;width:0" aria-hidden="true"><button type="submit">Send me day 1</button><p class="fine">Unsubscribe any time. No spam.</p></form></div>` },
+    { id: "html", label: "Custom HTML", cat: "Elements", media: "</>", content: `<div data-gjs-type="text">Paste or type HTML here</div>` },
+  ];
+
+  function buildOverlay() {
+    overlay = document.createElement("div");
+    overlay.id = "sosb";
+    overlay.innerHTML = `
+      <style>
+        #sosb{position:fixed;inset:0;z-index:50;background:#fff;display:flex;flex-direction:column;font-family:"DM Sans",system-ui,sans-serif}
+        #sosb .bar{height:52px;display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid #E3E3E0;background:#fff}
+        #sosb .bar b{font-family:Poppins,sans-serif;text-transform:uppercase;font-size:13px;margin-right:8px}
+        #sosb .bar .sp{flex:1}
+        #sosb .bar button{font:inherit;font-weight:700;border:1px solid #E3E3E0;background:#fff;border-radius:8px;padding:8px 14px;cursor:pointer}
+        #sosb .bar button.red{background:#D2402F;color:#fff;border-color:#D2402F}
+        #sosb .bar button.dark{background:#151B1F;color:#fff;border-color:#151B1F}
+        #sosb .bar button.on{background:#F4F4F2}
+        #sosb .main{flex:1;display:flex;min-height:0}
+        #sosb .left{width:230px;border-right:1px solid #E3E3E0;overflow:auto;background:#fff}
+        #sosb .canvas{flex:1;min-width:0}
+        #sosb .right{width:260px;border-left:1px solid #E3E3E0;overflow:auto;background:#fff}
+        #sosb .gjs-one-bg{background:#fff}#sosb .gjs-two-color{color:#27272C}#sosb .gjs-three-bg{background:#D2402F;color:#fff}#sosb .gjs-four-color,#sosb .gjs-four-color-h:hover{color:#D2402F}
+        #sosb .gjs-block{min-height:66px;width:44%;margin:3%;padding:8px 4px;border:1px solid #E3E3E0;border-radius:8px;box-shadow:none;font-size:11px;color:#27272C}
+        #sosb .gjs-block:hover{border-color:#27272C}
+        #sosb .gjs-block__media{font-size:18px;font-family:Poppins,sans-serif;font-weight:700;margin-bottom:4px}
+        #sosb .gjs-block-category .gjs-title,#sosb .gjs-sm-sector .gjs-sm-title,#sosb .gjs-trt-traits{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#686872;background:#fff;border-bottom:1px solid #E3E3E0}
+        #sosb .gjs-sm-sector{border-bottom:1px solid #E3E3E0}
+        #sosb .gjs-field{background:#F4F4F2;color:#27272C;border-radius:6px}
+        #sosb .gjs-pn-panel{position:static;display:block;width:100%;padding:0}
+        #sosb .gjs-cv-canvas{width:100%;height:100%;top:0}
+        #sosb .tabs{display:flex;border-bottom:1px solid #E3E3E0}
+        #sosb .tabs div{flex:1;text-align:center;padding:10px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#686872;cursor:pointer}
+        #sosb .tabs div.on{color:#27272C;border-bottom:2px solid #D2402F}
+        #sosb .pane{display:none}#sosb .pane.on{display:block}
+        #sosb .hint{font-size:12px;color:#686872;padding:12px 14px;border-bottom:1px solid #E3E3E0;line-height:1.45}
+      </style>
+      <div class="bar">
+        <b>Visual editor</b><span id="sosb_name" style="color:#686872;font-size:13px"></span>
+        <span class="sp"></span>
+        <button id="sosb_desktop" class="on" title="Desktop">Desktop</button><button id="sosb_mobile" title="Mobile">Mobile</button>
+        <button id="sosb_undo" title="Undo (Cmd+Z)">Undo</button><button id="sosb_redo">Redo</button>
+        <button id="sosb_preview">Preview</button>
+        <button id="sosb_close">Close</button>
+        <button id="sosb_save" class="dark">Save draft</button>
+        <button id="sosb_publish" class="red">Save &amp; publish</button>
+      </div>
+      <div class="main">
+        <div class="left"><div class="hint">Drag a block onto the page. Click any text to edit it; select text for bold, italic and links.</div><div id="sosb_blocks"></div></div>
+        <div class="canvas"><div id="sosb_canvas"></div></div>
+        <div class="right">
+          <div class="tabs"><div class="on" data-pane="style">Style</div><div data-pane="settings">Settings</div><div data-pane="layers">Layers</div></div>
+          <div class="pane on" id="sosb_style"><div class="hint">Select something on the page to style it.</div><div id="sosb_sm"></div></div>
+          <div class="pane" id="sosb_settings"><div id="sosb_traits"></div></div>
+          <div class="pane" id="sosb_layers"><div id="sosb_lm"></div></div>
+        </div>
+      </div>`;
+    document.body.appendChild(overlay);
+    overlay.querySelectorAll(".tabs div").forEach(t => t.onclick = () => {
+      overlay.querySelectorAll(".tabs div").forEach(x => x.classList.toggle("on", x === t));
+      overlay.querySelectorAll(".pane").forEach(p => p.classList.toggle("on", p.id === "sosb_" + t.dataset.pane));
+    });
+  }
+
+  function init(page) {
+    editor = grapesjs.init({
+      container: "#sosb_canvas",
+      height: "100%", width: "auto",
+      fromElement: false,
+      storageManager: false,
+      noticeOnUnload: false,
+      avoidInlineStyles: true,
+      canvas: { styles: ["https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=DM+Sans:wght@400;500;700&display=swap"] },
+      protectedCss: BRAND_CSS,
+      assetManager: { upload: "/api/upload", uploadName: "file", multiUpload: false, autoAdd: true, credentials: "include" },
+      blockManager: { appendTo: "#sosb_blocks", blocks: BLOCKS.map(b => ({ id: b.id, label: b.label, category: b.cat, media: `<div>${b.media}</div>`, content: b.content, activate: !!b.activate })) },
+      styleManager: { appendTo: "#sosb_sm", sectors: [
+        { name: "Typography", open: true, properties: [
+          { property: "font-family", type: "select", default: "", options: [{ id: "", label: "Default" }, { id: "Poppins, sans-serif", label: "Poppins (headings)" }, { id: '"DM Sans", sans-serif', label: "DM Sans (body)" }] },
+          "font-size", "font-weight", "line-height", "letter-spacing", "color", "text-align",
+          { property: "text-transform", type: "radio", default: "none", options: [{ id: "none", label: "Aa" }, { id: "uppercase", label: "AA" }] } ] },
+        { name: "Spacing", open: false, properties: ["margin", "padding"] },
+        { name: "Size", open: false, properties: ["width", "max-width", "height"] },
+        { name: "Background & border", open: false, properties: ["background-color", "border-radius", "border", "box-shadow"] },
+        { name: "Layout", open: false, properties: ["display", "justify-content", "align-items", "gap"] },
+      ] },
+      traitManager: { appendTo: "#sosb_traits" },
+      layerManager: { appendTo: "#sosb_lm" },
+      panels: { defaults: [] },
+      deviceManager: { devices: [{ id: "desktop", name: "Desktop", width: "" }, { id: "mobile", name: "Mobile", width: "390px", widthMedia: "820px" }] },
+    });
+    // brand css inside the canvas
+    editor.on("load", () => { const doc = editor.Canvas.getDocument(); const st = doc.createElement("style"); st.innerHTML = BRAND_CSS; doc.head.appendChild(st); });
+    // content
+    if (page.gjs) editor.loadProjectData(page.gjs);
+    else if (page.html) { editor.setComponents(page.html); editor.setStyle(page.css || ""); }
+    else editor.setComponents(`<section class="sec"><div class="wrap cols"><div><p class="label">Free</p><h1 id="headline">Your headline here</h1><p>One or two lines on what they get and why it matters.</p></div><div class="card"><h3>Send me day 1</h3><form id="optin" novalidate><input type="text" name="name" placeholder="Name"><input type="email" name="email" placeholder="Email address" required><button type="submit">Send me day 1</button><p class="fine">Unsubscribe any time. No spam.</p></form></div></div></section>`);
+    // mark optin form & headline so they stay wired
+    editor.on("component:add", c => { if (c.get("tagName") === "form" && !c.getId()) c.setId("optin"); });
+
+    const $ = id => overlay.querySelector("#" + id);
+    $("sosb_name").textContent = page.name || page.slug || "";
+    $("sosb_desktop").onclick = () => { editor.setDevice("desktop"); $("sosb_desktop").classList.add("on"); $("sosb_mobile").classList.remove("on"); };
+    $("sosb_mobile").onclick = () => { editor.setDevice("mobile"); $("sosb_mobile").classList.add("on"); $("sosb_desktop").classList.remove("on"); };
+    $("sosb_undo").onclick = () => editor.UndoManager.undo();
+    $("sosb_redo").onclick = () => editor.UndoManager.redo();
+    $("sosb_preview").onclick = () => { const w = window.open("", "_blank"); fetch("/api/preview", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...page, type: "builder", html: editor.getHtml(), css: editor.getCss() }) }).then(r => r.text()).then(h => { w.document.open(); w.document.write(h); w.document.close(); }); };
+    $("sosb_close").onclick = () => { if (confirm("Close the editor? Unsaved changes will be lost.")) close(); };
+    const collect = () => ({ gjs: editor.getProjectData(), html: editor.getHtml({ cleanId: false }), css: editor.getCss() });
+    $("sosb_save").onclick = () => onSaveCb(collect(), false);
+    $("sosb_publish").onclick = () => onSaveCb(collect(), true);
+    editor.on("load", () => editor.refresh());
+  }
+
+  function open(page, onSave) {
+    onSaveCb = onSave;
+    loadAssets().then(() => { if (!overlay) buildOverlay(); overlay.style.display = "flex"; if (editor) { editor.destroy(); editor = null; overlay.querySelector("#sosb_canvas").innerHTML = ""; overlay.querySelector("#sosb_blocks").innerHTML = ""; overlay.querySelector("#sosb_sm").innerHTML = ""; overlay.querySelector("#sosb_traits").innerHTML = ""; overlay.querySelector("#sosb_lm").innerHTML = ""; } init(page); }).catch(() => alert("Could not load the editor (network). Try again."));
+  }
+  function close() { if (overlay) overlay.style.display = "none"; }
+  window.SOSBuilder = { open, close, getEditor: () => editor };
+})();

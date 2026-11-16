@@ -1,0 +1,51 @@
+# Saad Pages: your own landing page builder on Cloudflare Workers + KV.
+# Every REPLACE_ME is filled in during setup (see SETUP.md).
+name = "saad-pages"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+
+[[kv_namespaces]]
+binding = "DB"
+id = "REPLACE_ME_KV_ID"              # from: npx wrangler kv namespace create DB
+
+[[rules]]
+type = "Text"
+globs = ["**/*.html", "**/*.txt"]
+fallthrough = true
+
+[vars]
+BRAND_NAME = "REPLACE_ME Pages"       # shown in the admin, e.g. "Acme Pages"
+TIMEZONE = "Australia/Melbourne"      # IANA timezone for dates and daily stats
+ROOT_DOMAIN = "REPLACE_ME.com"        # your domain, on Cloudflare DNS
+NOTIFY_TO = "REPLACE_ME@example.com"  # where new-lead emails go (comma-separate for several)
+
+# Email tool: mailerlite | klaviyo | kit | mailchimp | activecampaign | brevo | webhook | none
+# The API key is a secret: npx wrangler secret put EMAIL_API_KEY
+EMAIL_PROVIDER = "mailerlite"
+ACTIVECAMPAIGN_URL = ""               # only for activecampaign, e.g. https://youraccount.api-us1.com
+EMAIL_WEBHOOK_URL = ""                # only for webhook: a Zapier / Make / n8n catch hook
+
+# Analytics (PostHog, free). Project key starts with phc_; project id is the number in your PostHog URL.
+POSTHOG_HOST = "https://us.i.posthog.com"
+POSTHOG_API_HOST = "https://us.posthog.com"
+POSTHOG_KEY = "REPLACE_ME_phc_"
+POSTHOG_PROJECT_ID = "REPLACE_ME"
+
+# Optional
+META_PIXEL_ID = ""                    # Meta pixel id (digits), added to every page
+CLARITY_ID = ""                       # Microsoft Clarity project id (recordings, heatmaps)
+FORMS_HOSTS = ""                      # domain of an external application form (e.g. Typeform) whose finish should count as a lead
+
+# Domains. API_BASE = the worker's own URL (set after the first deploy). ROUTED_PAGES = the domains pages are served on.
+# HOME_BY_HOST = which page is the home page of each domain.
+API_BASE = "https://saad-pages.REPLACE_ME.workers.dev"
+ROUTED_PAGES = "pages.REPLACE_ME.com/*"
+HOME_BY_HOST = "pages.REPLACE_ME.com=guide"
+FAVICON_BY_HOST = ""
+SLUG_ALIASES = ""
+LEADPAGES_ORIGIN = ""
+LEADPAGES_FALLBACK_HOSTS = ""
+LEADPAGES_CHECK_HOSTS = ""
+
+[triggers]
+crons = ["0 */6 * * *"]               # health check + daily stats history

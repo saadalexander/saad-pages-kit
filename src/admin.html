@@ -1,0 +1,1025 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saad Pages</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&family=DM+Sans:wght@400;500;700&family=DM+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FFFFFF;--ink:#27272C;--muted:#686872;--panel:#F4F4F2;--line:#E3E3E0;--accent:#D2402F;--dark:#151B1F;--green:#2F6B45;--greenbg:#E4EFE7}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--panel);color:var(--ink);font-family:"DM Sans",system-ui,sans-serif;font-size:14px;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Poppins,sans-serif;font-weight:700;margin:0;text-transform:uppercase;letter-spacing:-.01em}
+h1{font-size:22px}h2{font-size:16px}h3{font-size:12px;letter-spacing:.1em;color:var(--muted)}
+a{color:var(--ink)}
+button{font:inherit;cursor:pointer;border:0;border-radius:8px;padding:10px 16px;font-weight:700}
+.btn{background:var(--dark);color:#fff}.btn.red{background:var(--accent)}.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}.btn.sm{padding:6px 10px;font-size:12px}
+input,textarea,select{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+textarea{min-height:90px;resize:vertical}
+textarea.code{font-family:"DM Mono",monospace;font-size:12px;min-height:220px}
+label{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
+label:first-child{margin-top:0}
+.hidden{display:none!important}
+/* shell */
+.top{background:#fff;border-bottom:1px solid var(--line);padding:0 24px;height:60px;display:flex;align-items:center;gap:28px;position:sticky;top:0;z-index:5}
+.top nav a{text-decoration:none;color:var(--muted);font-weight:500;margin-right:18px;padding:20px 0;display:inline-block;border-bottom:2px solid transparent}
+.top nav a.on{color:var(--ink);border-color:var(--accent)}
+.top .right{margin-left:auto;display:flex;gap:10px;align-items:center;color:var(--muted);font-size:13px}
+.page{max-width:1240px;margin:0 auto;padding:28px 24px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.pill{display:inline-block;padding:3px 9px;border-radius:99px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+.pill.live{background:var(--greenbg);color:var(--green)}.pill.draft{background:var(--panel);color:var(--muted)}
+.pill.test{background:#FBE9E6;color:var(--accent)}
+.muted{color:var(--muted)}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--dark);color:#fff;padding:12px 18px;border-radius:10px;font-weight:500;opacity:0;transition:.2s;pointer-events:none}
+.toast.show{opacity:1}
+/* login */
+.login{max-width:380px;margin:12vh auto}
+.login .brand{font-family:Poppins,sans-serif;font-size:28px;text-transform:uppercase;margin-bottom:6px}
+.login .err{color:var(--accent);margin-top:10px;min-height:18px}
+/* table */
+table{width:100%;border-collapse:collapse}
+th{background:var(--dark);color:#fff;text-align:left;padding:12px 14px;font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+td{padding:14px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:hover td{background:#FAFAF9}
+td .name{font-weight:700;font-size:15px}
+td .url{font-size:12px;color:var(--muted);text-decoration:none}
+.ab{font-size:12px;color:var(--muted);line-height:1.5}
+.lead{color:var(--accent);font-weight:700}
+.stat{font-family:Poppins,sans-serif;font-size:18px}
+/* editor */
+.editor{display:grid;grid-template-columns:440px 1fr;gap:20px;align-items:start}
+.editor .card{position:sticky;top:80px;max-height:calc(100vh - 100px);overflow:auto}
+.preview{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;position:sticky;top:80px}
+.preview .bar{display:flex;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);align-items:center;font-size:12px;color:var(--muted)}
+.preview iframe{width:100%;height:calc(100vh - 150px);border:0;background:#fff;display:block}
+.preview.mobile iframe{width:390px;margin:0 auto;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fields label{margin-top:0}
+.cardrow{display:grid;grid-template-columns:1fr 2fr auto;gap:6px;margin-bottom:4px}
+.cardrow .snipin{grid-column:1/4;margin-bottom:8px;font-size:13px}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;text-transform:none;letter-spacing:0;color:var(--ink);margin-top:12px}
+.chk input{width:auto}
+details{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-top:14px}
+summary{cursor:pointer;font-weight:700;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+/* funnel map */
+.fmap{position:relative;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:28px;min-height:320px}
+.fmap svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.flane{display:flex;gap:56px;align-items:flex-start;position:relative;margin-bottom:36px}
+.flane:last-child{margin-bottom:0}
+.fcol{display:flex;flex-direction:column;gap:18px;min-width:300px}
+.fsingles{display:flex;flex-wrap:wrap;gap:18px;margin:6px 0 10px}
+.fcat{font-family:Poppins,sans-serif;font-weight:700;font-size:16px;margin:26px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--dark);cursor:pointer;user-select:none}
+.fcat .caret{display:inline-block;width:18px;transition:transform .15s}
+.fcat.closed .caret{transform:rotate(-90deg)}
+.fcatbody{padding-bottom:4px;min-height:24px;border-radius:8px}
+#kpi_toggle{grid-column:1/-1;justify-self:start}
+.fcat .grip{display:inline-block;margin-right:8px;color:var(--muted);cursor:grab;letter-spacing:-2px}
+.fcat.dropping,.fcatbody.dropping{outline:2px dashed var(--accent);outline-offset:4px;background:#FBF1EF}
+.fnode{cursor:grab}
+.fnode.dragging{opacity:.4}
+.fnode select,.fnode a,.fnode button{cursor:pointer}
+.fcat:first-child{margin-top:4px}
+.fnode{position:relative;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;width:300px;box-shadow:0 2px 8px rgba(0,0,0,.04);transition:box-shadow .15s,border-color .15s}
+.fnode:hover{border-color:var(--dark);box-shadow:0 8px 24px rgba(0,0,0,.08)}
+.fnode.optin{border-left:4px solid var(--accent)}
+.fnode.thanks{border-left:4px solid #2F6B45}
+.fnode.custom{border-left:4px solid var(--dark)}
+.fnode.ext{border-style:dashed;background:var(--panel);color:var(--muted)}
+.fnode .ft{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.fnode .fn{font-weight:700;font-size:14px;line-height:1.25;margin-bottom:4px}
+.fnode .fu{font-size:11px;color:var(--muted);word-break:break-all}
+.fnode .fs{display:flex;gap:12px;margin-top:10px;font-size:12px;color:var(--muted)}
+.fnode .fs b{color:var(--ink);font-family:Poppins,sans-serif;font-size:14px}
+.fnode .fa{display:flex;gap:5px;margin-top:10px;flex-wrap:wrap}
+.fnode .fa a,.fnode .fa button{font-size:12px;padding:7px 9px;white-space:nowrap;line-height:1.2}
+.fthumb{position:relative;width:100%;height:170px;overflow:hidden;border-radius:8px;border:1px solid var(--line);background:#f3f3f1;margin:8px 0 6px}
+.fthumb iframe{position:absolute;top:0;left:0;width:1200px;height:680px;border:0;transform:scale(.2233);transform-origin:0 0;pointer-events:none}
+.fthumb a{position:absolute;inset:0}
+.fnext{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+.fnext label{margin:0 0 4px;font-size:10px}
+.fnext select{font-size:12px;padding:6px 8px}
+.flegend{display:flex;gap:16px;font-size:12px;color:var(--muted);margin:0 0 14px}
+.flegend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}
+.kpi .v{font-family:Poppins,sans-serif;font-size:26px}
+.kpi .k{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+@media (max-width:980px){.editor{grid-template-columns:1fr}.editor .card,.preview{position:static;max-height:none}.preview iframe{height:70vh}.kpis{grid-template-columns:1fr 1fr}}
+#lfilter{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+#lfilter input[type=text],#lfilter #lq{flex:1 1 280px;width:auto;min-width:200px;margin:0;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px;background:#fff}
+#lfilter select{flex:0 0 auto;width:auto;min-width:140px;max-width:260px;margin:0;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px;background:#fff}
+#lfilter label{display:inline-flex;align-items:center;gap:6px;margin:0;font-size:12px;letter-spacing:0;text-transform:none;color:var(--muted);white-space:nowrap;cursor:pointer}
+#lfilter label input{width:auto;margin:0}
+#lshown{font-size:12px;color:var(--muted);white-space:nowrap;margin-left:auto}
+#pdrawer{position:fixed;inset:0;z-index:1000}#pdrawer_bg{position:absolute;inset:0;background:rgba(0,0,0,.35)}#pdrawer_panel{position:absolute;top:0;left:0;bottom:0;width:min(640px,96vw);background:#fff;box-shadow:8px 0 30px rgba(0,0,0,.15);overflow-y:auto;padding:22px 26px}
+.pd-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}.pd-h h2{margin:0 0 2px;font-size:22px}.pd-h .muted{font-size:13px}.pd-kv{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 18px}.pd-kv div{background:#f6f6f4;border-radius:8px;padding:10px 12px}.pd-kv b{display:block;font-size:18px}.pd-kv span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.pd-s{margin:18px 0}.pd-s h3{margin:0 0 8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.pd-s table{width:100%;font-size:13px}.pd-s td{padding:6px 8px 6px 0;vertical-align:top}.pd-tag{display:inline-block;background:#f0efe9;border-radius:999px;padding:2px 9px;font-size:12px;margin:0 4px 4px 0}
+#peoplerows tr{cursor:pointer}#peoplerows tr:hover{background:#faf9f6}#leadrows a.pemail{color:inherit;text-decoration:none;border-bottom:1px dotted #bbb}
+.findbox{margin-top:4px;padding:8px 10px;border:1px solid #e5e5e5;border-radius:6px;background:#fafafa;font-size:12px;line-height:1.7;max-width:260px}
+</style>
+</head>
+<body>
+
+<div id="login" class="login hidden">
+  <div class="card">
+    <div class="brand">Saad Pages</div>
+    <p class="muted" style="margin:0 0 18px">Sign in to manage your landing pages.</p>
+    <label>Email</label><input id="l_email" type="email" autocomplete="username">
+    <label>Password</label><input id="l_pass" type="password" autocomplete="current-password">
+    <div class="err" id="l_err"></div>
+    <button class="btn red" style="width:100%" id="l_btn">Sign in</button>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <div class="top">
+    <h1>Saad Pages</h1>
+    <nav>
+      <a href="#pages" data-v="pages" class="on">Landing pages</a>
+      <a href="#leads" data-v="leads">Leads</a>
+      <a href="#health" data-v="health">Health</a>
+      <a href="#setup" data-v="setup">Setup</a>
+    </nav>
+    <div class="right"><span id="me"></span><button class="btn ghost sm" id="logout">Sign out</button></div>
+  </div>
+
+  <div id="statusbar" class="hidden" style="padding:10px 24px;font-size:13px;display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line)"></div>
+
+  <!-- FUNNELS -->
+  <div class="page hidden" id="v_funnels">
+    <div class="kpis" id="kpis2" style="grid-template-columns:repeat(4,1fr)"></div>
+    <div class="row" style="justify-content:space-between;margin-bottom:14px">
+      <div class="row"><h2>Landing pages</h2><span class="muted" style="margin-left:8px">Each row is one funnel. Change "After submit" on a card to re-wire it.</span></div>
+      <div class="row"><div class="row" style="gap:0;border:1px solid var(--line);border-radius:8px;overflow:hidden"><a class="btn sm" href="#pages" style="border-radius:0">Map</a><a class="btn ghost sm" href="#list" style="border-radius:0;border:0">List</a></div><a class="btn ghost sm" id="f_redir" href="#fredir">Redirects ↓</a><a class="btn ghost sm" id="f_hist" href="#fhist">History ↓</a><button class="btn red" id="f_new">Create new landing page</button></div>
+    </div>
+    <div class="flegend"><span><i style="background:var(--accent)"></i>Opt-in</span><span><i style="background:#2F6B45"></i>Thank you</span><span><i style="background:var(--dark)"></i>Custom</span><span><i style="background:var(--panel);border:1px dashed var(--muted)"></i>External link</span></div>
+    <div class="fmap" id="fmap"></div>
+    <div id="fhist" class="hidden" style="margin-top:18px"><div class="row" style="justify-content:space-between;margin-bottom:6px"><h3 style="margin:0;font-size:14px;letter-spacing:.06em;text-transform:uppercase">History</h3><div class="row" style="gap:8px"><select id="hist_range" style="width:auto;padding:6px 8px;font-size:12px"><option value="0">All time</option><option value="365">Last 12 months</option><option value="90">Last 90 days</option><option value="30">Last 30 days</option><option value="7">Last 7 days</option></select><a class="btn ghost sm" href="/api/ledger.csv">Download CSV</a></div></div><p class="muted" id="hist_note" style="margin:0 0 10px;font-size:12px"></p><div style="overflow-x:auto"><table class="tbl" style="width:100%;white-space:nowrap"><thead><tr><th>Page</th><th>Views</th><th>Visitors</th><th>Leads</th><th>Rate</th><th>A visitors</th><th>A leads</th><th>B visitors</th><th>B leads</th><th>Clarity sessions</th><th>Scroll depth</th><th>Active time</th><th>Rage clicks</th><th>Dead clicks</th><th>Quick backs</th></tr></thead><tbody id="hist_rows"></tbody></table></div></div>
+    <div id="fredir" class="hidden" style="margin-top:18px"><h3 style="margin:0 0 6px;font-size:14px;letter-spacing:.06em;text-transform:uppercase">Redirects</h3><p class="muted" style="margin:0 0 10px;font-size:13px">Old links that forward to a page. They don't show in the map.</p><table class="tbl" style="width:100%"><thead><tr><th>From</th><th>To</th><th></th></tr></thead><tbody id="fredir_rows"></tbody></table></div>
+  </div>
+
+  <!-- HEALTH -->
+  <div class="page hidden" id="v_health">
+    <div class="row" style="justify-content:space-between;margin-bottom:14px">
+      <h2>System health</h2>
+      <div class="row"><span class="muted" id="h_when"></span><button class="btn" id="h_run">Run checks now</button><a class="btn ghost" href="/api/export">Download all pages (JSON)</a></div>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden;margin-bottom:20px">
+      <table><thead><tr><th>Check</th><th>Status</th><th>Detail</th></tr></thead><tbody id="h_rows"></tbody></table>
+    </div>
+    <div class="card">
+      <h3>Backups</h3>
+      <p class="muted" id="h_backup" style="margin:8px 0 12px"></p>
+      <div id="h_snaps" class="muted" style="font-size:13px"></div>
+    </div>
+  </div>
+
+  <!-- PAGES LIST -->
+  <div class="page" id="v_pages">
+    <div class="kpis" id="kpis"></div>
+    <div class="row" style="justify-content:space-between;margin-bottom:14px">
+      <h2>Landing pages</h2>
+      <div class="row"><span class="muted" id="statsnote"></span><div class="row" style="gap:0;border:1px solid var(--line);border-radius:8px;overflow:hidden"><a class="btn ghost sm" href="#pages" style="border-radius:0;border:0">Map</a><a class="btn sm" href="#list" style="border-radius:0">List</a></div><button class="btn red" id="newpage">Create new landing page</button></div>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden">
+      <table>
+        <thead><tr><th>Page</th><th>Status</th><th>Visitors (30d)</th><th>Leads</th><th>Conv. rate</th><th>A/B test</th><th></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- EDITOR -->
+  <div class="page hidden" id="v_edit">
+    <div class="row" style="justify-content:space-between;margin-bottom:14px">
+      <div class="row"><button class="btn ghost sm" id="back">← All pages</button><h2 id="e_title">Edit page</h2><span id="e_status"></span></div>
+      <div class="row">
+        <a id="e_view" class="muted" target="_blank" style="font-size:13px">View live ↗</a>
+        <button class="btn ghost" id="e_visual" title="Make a draft copy of this page in the visual editor">Convert to visual</button>
+        <button class="btn ghost" id="e_hist">History</button>
+        <button class="btn ghost" id="e_dup">Duplicate</button>
+        <button class="btn ghost" id="e_del" style="color:var(--accent)">Delete</button>
+        <button class="btn" id="e_save">Save draft</button>
+        <button class="btn red" id="e_publish">Save &amp; publish</button>
+      </div>
+    </div>
+    <div class="editor">
+      <div class="card">
+        <div class="fields"><div><label>Page name (internal)</label><input id="f_name"></div><div><label>Category</label><input id="f_category" list="cat_list" placeholder="e.g. Main offer, Lead magnets, Events"><datalist id="cat_list"><option>Main offer</option><option>Lead magnets</option><option>Thank-you pages</option><option>Events &amp; workshops</option></datalist></div></div>
+        <div class="fields">
+          <div><label>Slug (URL)</label><input id="f_slug" placeholder="30-days"></div>
+          <div><label>Type</label><select id="f_type"><option value="optin">Opt-in (slots)</option><option value="builder">Visual (drag &amp; drop)</option><option value="thanks">Thank you</option><option value="custom">Custom HTML</option></select></div>
+        </div>
+        <label>Domain (where this page is served)</label><input id="f_domain" placeholder="pages.yourdomain.com">
+
+        <div id="sec_optin">
+          <label>Headline (A)</label><textarea id="f_headline"></textarea>
+          <label>Subheadline</label><textarea id="f_subheadline"></textarea>
+          <label>Hero image (optional)</label>
+          <div class="row"><input id="f_hero_image" placeholder="https://... or upload" style="flex:1"><button class="btn ghost sm" type="button" data-up="f_hero_image">Upload</button></div>
+          <label>Social proof line</label><input id="f_proof_line" placeholder="200+ coaches already inside">
+          <div class="fields"><div><label>Auto-count: starting number (use {n} in the line)</label><input id="f_proof_count" type="number" placeholder="383"></div><div><label>Counting from (date)</label><input id="f_proof_count_from" type="date"></div><div><label>Added per day</label><input id="f_proof_per_day" type="number" placeholder="1"></div></div>
+          <label>Included label</label><input id="f_included_label">
+          <label>Included line</label><input id="f_included_line">
+          <label>Tags line</label><input id="f_included_tags">
+          <label>Product cards</label>
+          <div id="cards"></div>
+          <button class="btn ghost sm" id="addcard">+ Add card</button>
+
+          <h3 style="margin-top:22px">Form</h3>
+          <label>Form heading</label><input id="f_form_heading">
+          <label>Button text (A)</label><input id="f_form_button">
+          <label>Fields</label>
+          <div class="row">
+            <label class="chk"><input type="checkbox" id="ff_name"> Name</label>
+            <label class="chk"><input type="checkbox" id="ff_email" checked disabled> Email</label>
+            <label class="chk"><input type="checkbox" id="ff_phone"> Phone</label>
+          </div>
+          <label>Fine print</label><input id="f_form_fine">
+          <label>Sticky mobile bar text</label><input id="f_sticky_text" placeholder="One 90-second lesson a day. Free.">
+          <h3 style="margin-top:22px">Your photo (under the form)</h3>
+          <div class="row"><input id="f_photo" placeholder="Upload a photo" style="flex:1"><button class="btn ghost sm" type="button" data-up="f_photo">Upload</button></div>
+          <div class="fields"><div><label>Name</label><input id="f_photo_name"></div><div><label>Subtitle</label><input id="f_photo_sub" placeholder="Health Scientist · Educator · Mentor"></div></div>
+          <label>Title line</label><input id="f_photo_title">
+          <label class="lbl-list">Email list / group</label><select id="f_group"></select>
+          <label>Redirect after submit</label><input id="f_thanks_url" placeholder="/thanks/">
+        </div>
+
+        <div id="sec_thanks" class="hidden">
+          <label>Headline</label><input id="t_headline">
+          <label>Message</label><textarea id="t_subheadline"></textarea>
+          <label>Theme</label><select id="t_theme"><option value="light">Light</option><option value="dark">Dark (warm)</option></select>
+          <label>Video embed code (iframe from Spotlightr, YouTube, Vimeo, Wistia)</label><textarea id="t_video_embed" class="code" style="min-height:90px"></textarea>
+          <div class="fields"><div><label>Button text (optional)</label><input id="t_cta_text"></div><div><label>Button link</label><input id="t_cta_url" placeholder="https://"></div></div>
+          <label class="chk"><input type="checkbox" id="t_ig" checked> Ask for their Instagram handle on this page</label>
+          <label>Instagram prompt</label><input id="t_ig_prompt" placeholder="Drop your Instagram and I'll check out what you're building 👇🏽">
+          <label class="chk"><input type="checkbox" id="t_progress_bar"> Show the "Almost done" progress bar above the headline</label>
+          <label>Label above the video (optional)</label><input id="t_video_label" placeholder="Step 1 of 2 · Watch this first">
+          <h4 style="margin:22px 0 6px">Next step block (optional, instead of a calendar)</h4>
+          <div class="fields"><div><label>Label</label><input id="t_next_label" placeholder="Next step"></div><div><label>Heading</label><input id="t_next_heading" placeholder="Learn to read blood work"></div></div>
+          <label>Text</label><textarea id="t_next_text" style="min-height:70px"></textarea>
+          <div class="fields"><div><label>Button text</label><input id="t_next_cta_text" placeholder="See the course"></div><div><label>Button link</label><input id="t_next_cta_url" placeholder="https://"></div></div>
+          <h4 style="margin:22px 0 6px">Booking step (optional)</h4>
+          <div class="fields"><div><label>cal.com link</label><input id="t_cal_link" placeholder="yourname/intro-call"></div><div><label>Label</label><input id="t_cal_label" placeholder="Step 2 of 2"></div></div>
+          <div class="fields"><div><label>Heading</label><input id="t_cal_heading" placeholder="Lock in your call"></div><div><label>Line under it</label><input id="t_cal_sub" placeholder="Pick a time you'll keep."></div></div>
+          <h4 style="margin:22px 0 6px">Heads-up note (optional)</h4>
+          <label>Title</label><input id="t_notice_title" placeholder="Heads up before the call">
+          <label>Text (blank line = new paragraph)</label><textarea id="t_notice_text" style="min-height:110px"></textarea>
+          <h4 style="margin:22px 0 6px">Testimonials (optional)</h4>
+          <label>Heading</label><input id="t_quotes_heading" placeholder="What coaches say">
+          <label>One per line: quote | name | role | photo URL</label><textarea id="t_quotes" class="code" style="min-height:110px" placeholder="Now I feel confident with complex clients. | Mauricio Amador | Performance Coach, Melbourne | https://..."></textarea>
+        </div>
+
+        <div id="sec_builder" class="hidden">
+          <p class="muted" style="margin:14px 0 10px;font-size:13px">Drag blocks, click text to edit, select text for bold / italic / links, style anything from the right panel. The opt-in form block is wired to MailerLite automatically; a headline block gets the A/B swap.</p>
+          <button class="btn red" id="b_open" type="button" style="width:100%">Open visual editor</button>
+          <label class="lbl-list">Email list / group</label><select id="b_group"></select>
+          <label>Redirect after submit</label><input id="b_thanks_url" placeholder="/30-thanks/">
+          <label>Button text (used when the form resets)</label><input id="b_button">
+        </div>
+
+        <div id="sec_custom" class="hidden">
+          <label>Full page HTML</label>
+          <p class="muted" style="margin:0 0 8px;font-size:12px">Paste anything Claude writes. A form with id="optin" and an input name="email" gets wired to your email provite automatically. An element with id="headline" gets the A/B swap.</p>
+          <textarea id="c_html" class="code"></textarea>
+          <label>Button text (used when the form resets)</label><input id="c_button">
+          <label class="lbl-list">Email list / group</label><select id="c_group"></select>
+          <label>Redirect after submit</label><input id="c_thanks_url" placeholder="/thanks/">
+        </div>
+
+        <details id="sec_ab"><summary>A/B test</summary>
+          <label class="chk"><input type="checkbox" id="f_ab"> Run a split test (50/50, sticky per visitor)</label>
+          <label>Headline (B)</label><textarea id="f_headline_b"></textarea>
+          <label>Button text (B)</label><input id="f_form_button_b">
+          <p class="muted" style="font-size:12px">Preview a variant by adding ?v=a or ?v=b to the live URL. To end the test, copy the winner into A and untick.</p>
+        </details>
+
+        <details><summary>SEO &amp; advanced</summary>
+          <label>Browser title</label><input id="f_title">
+          <label>Meta description</label><textarea id="f_meta_description"></textarea>
+          <label>Extra body HTML (below the cards)</label><textarea id="f_body_html" class="code" style="min-height:100px"></textarea>
+          <label>Custom CSS</label><textarea id="f_custom_css" class="code" style="min-height:80px"></textarea>
+          <label>Extra &lt;head&gt; HTML (pixels, scripts)</label><textarea id="f_head_html" class="code" style="min-height:80px"></textarea>
+        </details>
+      </div>
+
+      <div class="preview" id="preview">
+        <div class="bar">
+          <span>Live preview</span>
+          <button class="btn ghost sm" id="pv_desktop">Desktop</button>
+          <button class="btn ghost sm" id="pv_mobile">Mobile</button>
+          <span style="margin-left:auto" id="pv_note"></span>
+        </div>
+        <iframe id="pv" title="preview"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEADS -->
+  <div class="page hidden" id="v_leads">
+    <div class="row" style="justify-content:space-between;margin-bottom:14px">
+      <h2>Leads <span class="muted" id="leadcount" style="font-family:'DM Sans';font-weight:400;text-transform:none"></span></h2>
+      <div class="row"><div class="row" style="gap:0;border:1px solid var(--line);border-radius:8px;overflow:hidden"><a class="btn sm" id="lv_all" href="#leads" style="border-radius:0">Leads</a><a class="btn ghost sm" id="lv_people" href="#people" style="border-radius:0;border:0;border-left:1px solid var(--line)">People</a><a class="btn ghost sm" id="lv_bin" href="#leads-bin" style="border-radius:0;border:0">Recycle bin</a><a class="btn ghost sm" id="lv_lp" href="#leads-leadpages" style="border-radius:0;border:0;border-left:1px solid var(--line)">Leadpages history</a></div><a class="btn ghost" href="/api/leads.csv">Download CSV</a></div>
+    </div>
+    <div class="kpis" id="lkpis" style="grid-template-columns:repeat(4,1fr)"></div>
+    <div class="row" style="align-items:stretch;gap:12px;margin-bottom:20px" id="lbreak"></div>
+    <div id="lfilter">
+      <input id="lq" placeholder="Search name, email, phone, Instagram, page, source…">
+      <select id="lsrc"><option value="">All sources</option></select>
+      <select id="lpage"><option value="">All pages</option></select>
+      <label for="linclp"><input type=checkbox id="linclp"> Include Leadpages leads</label>
+      <span id="lshown"></span>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden">
+      <div style="overflow-x:auto;-webkit-overflow-scrolling:touch"><table id="ltable" style="min-width:1400px;white-space:nowrap"><thead><tr><th>When</th><th>Email</th><th>Name</th><th>Phone</th><th>Instagram</th><th>Source</th><th>Campaign</th><th>Page</th><th>Variant</th><th>Group</th><th>MailerLite</th><th>Origin</th><th></th></tr></thead><tbody id="leadrows"></tbody></table></div>
+    </div>
+    <p class="muted" id="leadnote" style="font-size:12px;margin-top:10px">Removing a lead moves it to the recycle bin. Nothing is ever deleted automatically, and MailerLite is never touched.</p>
+    <div id="peoplebox" class="hidden">
+      <div id="pfilter" style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><input id="pq" placeholder="Search people…" style="flex:1;width:auto;padding:8px 10px;font-size:13px"><span id="pshown" class=muted style="font-size:12px;white-space:nowrap"></span></div>
+      <div class="card" style="padding:0;overflow:hidden"><div style="overflow-x:auto"><table style="white-space:nowrap"><thead><tr><th>Person</th><th>Email</th><th>Opt-ins</th><th>Pages</th><th>First seen</th><th>Last seen</th><th>Phone</th><th>Instagram</th><th>Sources</th></tr></thead><tbody id="peoplerows"></tbody></table></div></div>
+      <p class="muted" style="font-size:12px;margin-top:10px">One row per email address across this app, the recycle bin and the Leadpages import. Click a person for their full profile.</p>
+    </div>
+    <div id="pdrawer" class="hidden"><div id="pdrawer_bg"></div><div id="pdrawer_panel"><div id="pdrawer_body"></div></div></div>
+  </div>
+
+  <!-- SETUP -->
+  <div class="page hidden" id="v_setup">
+    <div class="card" style="max-width:760px">
+      <h2>Setup</h2>
+      <p id="setup_status"></p>
+      <h3 style="margin-top:18px">Domains</h3>
+      <p>Each page lives at <code>https://&lt;domain&gt;/&lt;slug&gt;/</code>. To add a domain: Cloudflare dashboard → Workers &amp; Pages → sos-pages → Settings → Domains &amp; Routes → Add custom domain. The domain must be on Cloudflare DNS (nameservers pointed from Bluehost).</p>
+      <h3 style="margin-top:18px">Secrets (set once with <code>wrangler secret put NAME</code>)</h3>
+      <p><code>ADMIN_EMAIL</code>, <code>ADMIN_PASSWORD</code>, <code>SESSION_SECRET</code>, <code>MAILERLITE_API_KEY</code>, <code>POSTHOG_PERSONAL_KEY</code>. Public values (<code>POSTHOG_KEY</code>, <code>POSTHOG_PROJECT_ID</code>) go in wrangler.toml.</p>
+      <h3 style="margin-top:18px">Email provider</h3>
+      <p class="muted">Set <code>EMAIL_PROVIDER</code> in wrangler.toml to mailerlite, klaviyo, kit, mailchimp, activecampaign, brevo, webhook or none, and the key with <code>wrangler secret put EMAIL_API_KEY</code>. Lists, groups and tags are read from the provider and listed in the editor; pick "Other id…" to type one.</p>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="/admin/builder.js"></script>
+<script>
+let BRAND = "Saad Pages", PROVIDER = "MailerLite";
+function fillListSelects() { for (const sel of [$("f_group"), $("c_group"), $("b_group")]) { const cur = sel.value; sel.innerHTML = `<option value="">(none)</option>` + GROUPS.map(([id, n]) => `<option value="${esc(id)}">${esc(n)}</option>`).join("") + `<option value="__other">Other id…</option>`; sel.value = cur; sel.onchange = () => { if (sel.value === "__other") { const v = prompt("Paste the list / group / tag id from your email tool"); if (v) { GROUPS.push([v.trim(), "id " + v.trim()]); fillListSelects(); sel.value = v.trim(); } else sel.value = ""; } }; } }
+// Fallback list of groups (id, name) if the email provider's API is unreachable. Live lists come from /api/lists.
+let GROUPS = [];
+
+const $ = id => document.getElementById(id);
+const api = async (path, opts = {}) => {
+  const r = await fetch(path, { headers: { "Content-Type": "application/json" }, ...opts });
+  if (r.status === 401) { showLogin(); throw new Error("Not signed in"); }
+  return r.json();
+};
+const toast = m => { const t = $("toast"); t.textContent = m; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 2200); };
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+let me = null, pages = [], stats = {}, cur = null;
+
+// ---------- auth ----------
+function showLogin() { $("login").classList.remove("hidden"); $("app").classList.add("hidden"); }
+$("l_btn").onclick = async () => {
+  $("l_err").textContent = "";
+  const r = await fetch("/api/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: $("l_email").value, password: $("l_pass").value }) }).then(r => r.json());
+  if (!r.ok) { $("l_err").textContent = r.error; return; }
+  boot();
+};
+$("l_pass").addEventListener("keydown", e => { if (e.key === "Enter") $("l_btn").click(); });
+$("logout").onclick = async () => { await fetch("/api/logout"); showLogin(); };
+
+async function boot() {
+  try { me = await api("/api/me"); } catch { return; }
+  if (me && me.brand) { document.title = me.brand; document.querySelectorAll(".brand, #v_login h1").forEach(el => el.textContent = me.brand); BRAND = me.brand; }
+  if (!me.ok) return showLogin();
+  $("login").classList.add("hidden"); $("app").classList.remove("hidden");
+  $("me").textContent = me.email;
+  $("setup_status").innerHTML = `Signed in as <b>${esc(me.email)}</b> on <b>${esc(me.host)}</b>.<br>Email provider: <b>${esc(me.email_provider_name || "MailerLite")}</b> ${me.mailerlite ? "(key set)" : "<span class=lead>(API key missing)</span>"}. PostHog: ${me.posthog ? "connected" : "<span class=lead>project key missing</span>"}.<br>Lead email alerts: ${me.notify ? `on, to <b>${esc(me.notify_to)}</b>` : "<span class=lead>off (RESEND_API_KEY / NOTIFY_TO not set)</span>"}${me.notify_error ? ` <span class=lead>last error: ${esc(me.notify_error)}</span>` : ""} <button class="btn ghost sm" id="notify_test">Send test email</button>`;
+  $("notify_test").onclick = async () => { const r = await api("/api/notify/test", { method: "POST" }); toast(r.ok ? "Test email sent" : "Failed: " + r.error); };
+  PROVIDER = me.email_provider_name || "MailerLite";
+  document.querySelectorAll(".lbl-list").forEach(el => el.textContent = PROVIDER === "Webhook" || PROVIDER === "None" ? "List / tag id (passed to your email tool)" : `${PROVIDER} list / group`);
+  try { const r = await api("/api/lists"); if (r.ok && r.lists && r.lists.length) GROUPS = r.lists; } catch (e) {}
+  fillListSelects();
+  route();
+  loadHealth(false);
+}
+
+// ---------- routing ----------
+function show(v) {
+  for (const id of ["v_pages", "v_edit", "v_leads", "v_setup", "v_health", "v_funnels"]) $(id).classList.add("hidden");
+  $(v).classList.remove("hidden");
+  document.querySelectorAll(".top nav a").forEach(a => a.classList.toggle("on", "v_" + a.dataset.v === v || ((v === "v_edit" || v === "v_funnels") && a.dataset.v === "pages")));
+}
+async function route() {
+  const h = location.hash || "#pages";
+  if (h.startsWith("#edit/")) return openEditor(h.slice(6));
+  if (h === "#new") return openEditor(null);
+  if (h === "#people") return loadPeople();
+  if (h === "#leads") return loadLeads(false);
+  if (h === "#leads-bin") return loadLeads(true);
+  if (h === "#leads-leadpages") { if (!pages.length) await api("/api/pages").then(r => pages = r.pages); return loadLeadpagesHistory(); }
+  if (h === "#setup") return show("v_setup");
+  if (h === "#health") return loadHealth(true);
+  if (h === "#list") return loadPages();
+  return loadFunnels();
+}
+window.addEventListener("hashchange", route);
+
+// ---------- pages list ----------
+async function loadPages() {
+  show("v_pages");
+  const r = await api("/api/pages"); pages = r.pages;
+  drawRows();
+  $("statsnote").textContent = "Loading stats...";
+  const s = await api("/api/stats");
+  if (s.ok) { stats = s.stats; $("statsnote").textContent = "Stats: last 30 days"; } else { stats = {}; $("statsnote").textContent = s.error; }
+  drawRows();
+}
+function drawRows() {
+  let tv = 0, tl = 0;
+  $("rows").innerHTML = pages.map(p => {
+    const s = stats[p.slug] || {}; tv += s.visitors || 0; tl += s.leads || 0;
+    const rate = s.visitors ? (s.leads / s.visitors * 100).toFixed(1) + "%" : "–";
+    let ab = "<span class=muted>–</span>";
+    if (p.ab_test) {
+      const a = s.a || { v: 0, l: 0 }, b = s.b || { v: 0, l: 0 };
+      const ra = a.v ? a.l / a.v * 100 : 0, rb = b.v ? b.l / b.v * 100 : 0;
+      const w = a.v && b.v ? (ra >= rb ? "A" : "B") : "";
+      ab = `<div class=ab>A ${a.l}/${a.v} (${ra.toFixed(1)}%)<br>B ${b.l}/${b.v} (${rb.toFixed(1)}%)${w ? `<br><span class=lead>Leading: ${w}</span>` : ""}</div>`;
+    }
+    const url = `https://${p.domain || location.host}/${p.slug}/`;
+    return `<tr>
+      <td><div class=name>${esc(p.name || p.headline || p.slug)}</div><a class=url href="${url}" target=_blank>${esc(url)}</a>${p.mailerlite_group ? ` <span class=muted>· ${esc(p.mailerlite_group)}</span>` : ""}</td>
+      <td><span class="pill ${p.status === "live" ? "live" : "draft"}">${p.status}</span>${p.ab_test ? ' <span class="pill test">A/B</span>' : ""}</td>
+      <td class=stat>${s.visitors ?? "–"}</td><td class=stat>${s.leads ?? "–"}</td><td class=stat>${rate}</td><td>${ab}</td>
+      <td style="text-align:right;white-space:nowrap"><a class="btn ghost sm" href="#edit/${p.slug}">Edit</a> <button class="btn ghost sm" data-reset="${p.slug}">Reset stats</button></td></tr>`;
+  }).join("") || `<tr><td colspan=7 class=muted>No pages yet.</td></tr>`;
+  $("rows").querySelectorAll("[data-reset]").forEach(b => b.onclick = () => resetStats(pages.find(x => x.slug === b.dataset.reset)));
+  $("kpis").innerHTML = [["Pages", pages.length], ["Live", pages.filter(p => p.status === "live").length], ["Visitors (30d)", tv], ["Leads (30d)", tl]]
+    .map(([k, v]) => `<div class=kpi><div class=v>${v}</div><div class=k>${k}</div></div>`).join("");
+}
+$("newpage").onclick = () => { location.hash = "#new"; };
+
+// ---------- editor ----------
+const THANKS_EXTRA = ["video_label", "cal_link", "cal_label", "cal_heading", "cal_sub", "notice_title", "notice_text", "quotes_heading", "next_label", "next_heading", "next_text", "next_cta_text", "next_cta_url"];
+function fillThanksExtra(p) {
+  THANKS_EXTRA.forEach(k => { $("t_" + k).value = p[k] || ""; });
+  $("t_progress_bar").checked = !!p.progress_bar;
+  $("t_quotes").value = (p.quotes || []).map(q => [q.quote, q.name, q.role, q.photo].map(x => x || "").join(" | ").replace(/( \| )+$/, "")).join("\n");
+}
+function collectThanksExtra(p) {
+  THANKS_EXTRA.forEach(k => { p[k] = $("t_" + k).value.trim(); });
+  p.progress_bar = $("t_progress_bar").checked;
+  p.quotes = $("t_quotes").value.split("\n").map(l => l.trim()).filter(Boolean).map(l => { const [quote, name, role, photo] = l.split("|").map(x => x.trim()); return { quote, name, role, photo }; }).filter(q => q.quote);
+}
+
+const F = ["name", "category", "slug", "domain", "headline", "subheadline", "hero_image", "proof_line", "proof_count", "proof_count_from", "proof_per_day", "sticky_text", "photo", "photo_name", "photo_sub", "photo_title", "included_label", "included_line", "included_tags", "form_heading", "form_button", "form_fine", "thanks_url", "headline_b", "form_button_b", "title", "meta_description", "body_html", "custom_css", "head_html"];
+function cardRow(c = { label: "", title: "", snippet: "" }) {
+  const d = document.createElement("div"); d.className = "cardrow";
+  d.innerHTML = `<input placeholder="Label" value="${esc(c.label)}"><input placeholder="Title" value="${esc(c.title)}"><button class="btn ghost sm" type=button>✕</button><input class="snipin" placeholder="One-line teaser (open loop): what's inside, without resolving it" value="${esc(c.snippet || "")}">`;
+  d.querySelector("button").onclick = () => { d.remove(); schedulePreview(); };
+  d.querySelectorAll("input").forEach(i => i.addEventListener("input", schedulePreview));
+  $("cards").appendChild(d);
+}
+$("addcard").onclick = () => cardRow();
+document.querySelectorAll("[data-up]").forEach(b => b.onclick = () => {
+  const inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*";
+  inp.onchange = async () => {
+    const f = inp.files[0]; if (!f) return; toast("Uploading...");
+    const fd = new FormData(); fd.append("file", f);
+    const r = await fetch("/api/upload", { method: "POST", body: fd }).then(r => r.json());
+    if (!r.ok) return toast(r.error);
+    $(b.dataset.up).value = r.url; schedulePreview(); toast("Uploaded");
+  };
+  inp.click();
+});
+
+async function openEditor(slug) {
+  show("v_edit");
+  if (slug) { const r = await api("/api/pages/" + slug); if (!r.ok) return (location.hash = "#pages"); cur = r.page; cur._loaded_at = r.page.updated_at; }
+  else if (sessionStorage.getItem("sos_after")) { const from = pages.find(x => x.slug === sessionStorage.getItem("sos_after")); sessionStorage.removeItem("sos_after"); cur = { slug: (from?.slug || "page") + "-thanks", type: "thanks", status: "draft", domain: from?.domain || location.host, name: "Thank you: " + (from?.name || ""), headline: "Day 1 is on its way", subheadline: "Check your inbox (and the promotions tab).", theme: "light", _create: true, _link_from: from?.slug }; }
+  else cur = { slug: "", type: "optin", status: "draft", domain: pages[0]?.domain || location.host, name: "", headline: "", subheadline: "", form_heading: "Send me day 1", form_button: "Get access", form_fine: "Unsubscribe any time. No spam.", form_fields: ["name", "email"], thanks_url: "/thanks/", cards: [], included_label: "Included", _create: true };
+  $("e_title").textContent = slug ? "Edit page" : "New page";
+  $("e_status").innerHTML = `<span class="pill ${cur.status === "live" ? "live" : "draft"}">${cur.status}</span>`;
+  $("e_view").href = `https://${cur.domain || location.host}/${cur.slug}/`;
+  $("e_view").style.visibility = cur.status === "live" ? "visible" : "hidden";
+  $("f_slug").disabled = !!slug;
+  for (const k of F) $("f_" + k).value = cur[k] || "";
+  $("f_type").value = cur.type || "optin";
+  $("t_headline").value = cur.type === "thanks" ? cur.headline || "" : "";
+  $("t_subheadline").value = cur.type === "thanks" ? cur.subheadline || "" : "";
+  $("t_theme").value = cur.theme || "light"; $("t_video_embed").value = cur.video_embed || ""; $("t_cta_text").value = cur.cta_text || ""; $("t_cta_url").value = cur.cta_url || ""; $("t_ig").checked = cur.ig_capture !== false; $("t_ig_prompt").value = cur.ig_prompt || ""; fillThanksExtra(cur);
+  $("c_html").value = cur.html || ""; $("c_button").value = cur.form_button || ""; $("c_thanks_url").value = cur.thanks_url || "/thanks/";
+  $("f_group").value = cur.mailerlite_group_id || ""; $("c_group").value = cur.mailerlite_group_id || ""; $("b_group").value = cur.mailerlite_group_id || ""; $("b_thanks_url").value = cur.thanks_url || ""; $("b_button").value = cur.form_button || "";
+  $("ff_name").checked = (cur.form_fields || []).includes("name"); $("ff_phone").checked = (cur.form_fields || []).includes("phone");
+  $("f_ab").checked = !!cur.ab_test;
+  $("cards").innerHTML = ""; (cur.cards || []).forEach(cardRow);
+  typeChanged();
+  renderPreview();
+}
+function typeChanged() {
+  const t = $("f_type").value;
+  $("sec_optin").classList.toggle("hidden", t !== "optin");
+  $("sec_thanks").classList.toggle("hidden", t !== "thanks");
+  $("sec_custom").classList.toggle("hidden", t !== "custom");
+  $("sec_builder").classList.toggle("hidden", t !== "builder");
+  $("e_visual").classList.toggle("hidden", t === "builder" || t === "thanks");
+  $("sec_ab").classList.toggle("hidden", t === "thanks");
+}
+function collect() {
+  const t = $("f_type").value;
+  const p = { ...cur, type: t, status: cur.status };
+  for (const k of F) p[k] = $("f_" + k).value;
+  p.slug = p.slug.trim().toLowerCase();
+  if (t === "thanks") { p.headline = $("t_headline").value; p.subheadline = $("t_subheadline").value; p.theme = $("t_theme").value; p.video_embed = $("t_video_embed").value; p.cta_text = $("t_cta_text").value; p.cta_url = $("t_cta_url").value; p.ig_capture = $("t_ig").checked; p.ig_prompt = $("t_ig_prompt").value; collectThanksExtra(p); }
+  if (t === "custom") { p.html = $("c_html").value; p.form_button = $("c_button").value; p.thanks_url = $("c_thanks_url").value; p.mailerlite_group_id = $("c_group").value; }
+  else if (t === "builder") { p.form_button = $("b_button").value; p.thanks_url = $("b_thanks_url").value; p.mailerlite_group_id = $("b_group").value; }
+  else p.mailerlite_group_id = $("f_group").value;
+  p.mailerlite_group = (GROUPS.find(g => g[0] === p.mailerlite_group_id) || [])[1] || "";
+  p.form_fields = ["email"]; if ($("ff_name").checked) p.form_fields.unshift("name"); if ($("ff_phone").checked) p.form_fields.push("phone");
+  p.ab_test = $("f_ab").checked;
+  p.cards = [...$("cards").querySelectorAll(".cardrow")].map(r => { const [l, ti, sn] = r.querySelectorAll("input"); return { label: l.value, title: ti.value, snippet: sn ? sn.value : "" }; }).filter(c => c.title);
+  return p;
+}
+let pvTimer;
+function schedulePreview() { clearTimeout(pvTimer); pvTimer = setTimeout(renderPreview, 350); }
+async function renderPreview() {
+  const p = collect();
+  const r = await fetch("/api/preview", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(p) });
+  $("pv").srcdoc = await r.text();
+  $("pv_note").textContent = p.ab_test ? "Showing variant A. Add ?v=b on the live URL to see B." : "";
+}
+document.querySelectorAll("#v_edit input, #v_edit textarea, #v_edit select").forEach(el => el.addEventListener("input", schedulePreview));
+$("f_type").addEventListener("change", () => { typeChanged(); schedulePreview(); });
+$("pv_desktop").onclick = () => $("preview").classList.remove("mobile");
+$("pv_mobile").onclick = () => $("preview").classList.add("mobile");
+$("back").onclick = () => { location.hash = "#pages"; };
+
+async function save(publish) {
+  const p = collect(); if (cur._link_from) p._link_from = cur._link_from;
+  if (!p.slug) return toast("Add a slug first");
+  if (publish) p.status = "live";
+  let r = await api("/api/pages", { method: "POST", body: JSON.stringify(p) });
+  if (!r.ok && r.stale) {
+    if (!confirm(r.error + "\n\nOK = overwrite with what's on screen. Cancel = keep the newer version (reload to see it).")) return;
+    r = await api("/api/pages", { method: "POST", body: JSON.stringify({ ...p, _force: true }) });
+  }
+  if (!r.ok) return toast(r.error);
+  if (p._link_from) { const from = (await api("/api/pages/" + p._link_from)).page; if (from) { const upd = { ...from, _force: true }; if (from.type === "thanks") upd.cta_url = "/" + r.page.slug + "/"; else upd.thanks_url = "/" + r.page.slug + "/"; await api("/api/pages", { method: "POST", body: JSON.stringify(upd) }); toast("Linked from " + (from.name || from.slug)); } }
+  cur = r.page; cur._loaded_at = r.page.updated_at; $("f_slug").disabled = true;
+  $("e_status").innerHTML = `<span class="pill ${cur.status === "live" ? "live" : "draft"}">${cur.status}</span>`;
+  $("e_view").href = `https://${cur.domain || location.host}/${cur.slug}/`; $("e_view").style.visibility = cur.status === "live" ? "visible" : "hidden";
+  history.replaceState(null, "", "#edit/" + cur.slug);
+  toast(publish ? "Published. Live now." : "Draft saved.");
+}
+$("e_save").onclick = () => save(false);
+$("e_publish").onclick = () => save(true);
+$("e_del").onclick = async () => {
+  if (!cur.slug || cur._create) return (location.hash = "#pages");
+  if (!confirm(`Delete "${cur.name || cur.slug}"? This cannot be undone.`)) return;
+  await api("/api/pages/" + cur.slug, { method: "DELETE" }); toast("Deleted"); location.hash = "#pages";
+};
+$("e_dup").onclick = () => {
+  const p = collect(); cur = { ...p, slug: p.slug + "-copy", name: (p.name || p.slug) + " (copy)", status: "draft", _create: true, created_at: undefined };
+  $("f_slug").disabled = false; $("f_slug").value = cur.slug; $("f_name").value = cur.name; $("e_title").textContent = "New page (copy)";
+  $("e_status").innerHTML = `<span class="pill draft">draft</span>`; history.replaceState(null, "", "#new"); toast("Duplicated. Change the slug, then save.");
+};
+
+// ---------- funnels ----------
+function nextOf(p) {
+  if (p.type === "optin" || p.type === "custom") return p.thanks_url || "";
+  if (p.type === "thanks") return p.cta_url || "";
+  return "";
+}
+function targetSlug(url) {
+  if (!url) return null;
+  const m = url.match(/^(?:https?:\/\/[^/]+)?\/([a-z0-9-]+)\/?(?:[?#].*)?$/i);
+  return m ? m[1] : null;
+}
+let statsLoading = null;
+function fetchStats() {
+  if (Object.keys(stats).length) return Promise.resolve(stats);
+  return statsLoading || (statsLoading = api("/api/stats").then(s => { if (s.ok) stats = s.stats; statsLoading = null; return stats; }));
+}
+let allTime = false, lpTotals = null;
+async function funnelKpis() {
+  let tv = 0, tl = 0; pages.forEach(p => { const s = stats[p.slug] || {}; tv += s.visitors || 0; tl += s.leads || 0; });
+  const loaded = Object.keys(stats).length > 0; const real = pages.filter(p => !p.redirect_to);
+  const toggle = `<button class="btn ghost sm" id="kpi_toggle" style="margin-top:8px">${allTime ? `Show: since ${BRAND} (30d)` : "Show: all time incl. Leadpages"}</button>`;
+  if (allTime) {
+    if (!lpTotals) { const [lp, ls] = await Promise.all([api("/api/leads/leadpages?summary=1"), api("/api/leads/stats")]); lpTotals = { lpLeads: lp.total || 0, sosLeads: ls.total || 0 }; }
+    const lpViews = pages.reduce((n, p) => n + ((p.lp_history && p.lp_history.views) || 0), 0);
+    $("kpis2").innerHTML = [["Pages", real.length], ["Live", real.filter(p => p.status === "live").length], ["Views, all time", (lpViews + (loaded ? tv : 0)).toLocaleString("en-AU"), `${lpViews.toLocaleString("en-AU")} Leadpages + ${loaded ? tv : "…"} ${BRAND} (30d)`], ["Leads, all time", (lpTotals.lpLeads + lpTotals.sosLeads).toLocaleString("en-AU"), `${lpTotals.lpLeads.toLocaleString("en-AU")} Leadpages + ${lpTotals.sosLeads} ${BRAND}`]].map(([k, v, sub]) => `<div class=kpi><div class=v>${v}</div><div class=k>${k}</div>${sub ? `<div class=muted style="font-size:11px;margin-top:4px">${sub}</div>` : ""}</div>`).join("") + toggle;
+  } else {
+    $("kpis2").innerHTML = [["Pages", real.length], ["Live", real.filter(p => p.status === "live").length], ["Visitors (30d)", loaded ? tv : "…"], ["Leads (30d)", loaded ? tl : "…"]].map(([k, v]) => `<div class=kpi><div class=v>${v}</div><div class=k>${k}</div></div>`).join("") + toggle;
+  }
+  $("kpi_toggle").onclick = () => { allTime = !allTime; try { localStorage.setItem("sos_alltime", allTime ? "1" : ""); } catch {} funnelKpis(); };
+}
+try { allTime = localStorage.getItem("sos_alltime") === "1"; } catch {}
+function patchNodeStats() {
+  document.querySelectorAll("#fmap .fnode[data-slug]").forEach(d => {
+    const s = stats[d.dataset.slug] || {}; const rate = s.visitors ? (s.leads / s.visitors * 100).toFixed(0) + "%" : "–";
+    const fs = d.querySelector(".fs"); if (fs) fs.innerHTML = `<span><b>${s.visitors ?? "–"}</b> visitors</span><span><b>${s.clicks ?? "–"}</b> clicked</span><span><b>${s.leads ?? "–"}</b> leads</span><span><b>${rate}</b></span>`;
+  });
+  funnelKpis();
+}
+async function loadFunnels() {
+  show("v_funnels");
+  const [r, pr] = await Promise.all([api("/api/pages"), window.__prefs ? Promise.resolve({ prefs: window.__prefs }) : api("/api/prefs")]); pages = r.pages; window.__prefs = pr.prefs || {};
+  // Draw the map straight away; when PostHog numbers arrive, redraw once so the ranking uses them.
+  const hadStats = Object.keys(stats).length > 0;
+  fetchStats().then(() => { if (hadStats) patchNodeStats(); else if (!$("v_funnels").classList.contains("hidden")) drawFunnels(); });
+  drawFunnels();
+}
+async function movePageToCategory(slug, cat) {
+  const r = await api("/api/pages/" + slug); if (!r.ok) return toast(r.error || "Could not load page");
+  if ((r.page.category || "Other") === cat) return;
+  const s = await api("/api/pages", { method: "POST", body: JSON.stringify({ ...r.page, category: cat, _force: true }) });
+  if (!s.ok) return toast(s.error);
+  const i = pages.findIndex(x => x.slug === slug); if (i >= 0) pages[i].category = cat;
+  toast(`Moved to ${cat}`); drawFunnels();
+}
+function drawFunnels() {
+  funnelKpis();
+  // Redirect stubs get their own list instead of cards in the map
+  const allPages = pages; const redirects = pages.filter(p => p.redirect_to); pages = pages.filter(p => !p.redirect_to);
+  $("fredir").classList.toggle("hidden", !redirects.length);
+  $("fredir_rows").innerHTML = redirects.map(p => `<tr><td><a class=url href="https://${esc(p.domain || location.host)}/${p.slug}/" target=_blank>${esc(p.domain || "")}/${esc(p.slug)}/</a>${p.name && p.name.startsWith("Redirect:") ? ` <span class=muted>${esc(p.name.replace(/^Redirect:\s*/, "").split("->")[0].trim())}</span>` : ""}</td><td>${esc(p.redirect_to)}</td><td style="text-align:right"><a class="btn ghost sm" href="#edit/${p.slug}">Edit</a></td></tr>`).join("");
+  try { drawFunnelMap(); } finally { pages = allPages; }
+}
+function drawFunnelMap() {
+  const bySlug = Object.fromEntries(pages.map(p => [p.slug, p]));
+  // edges
+  const edges = pages.map(p => ({ from: p.slug, to: nextOf(p), toSlug: targetSlug(nextOf(p)) })).filter(e => e.to);
+  const incoming = {}; edges.forEach(e => { if (e.toSlug && bySlug[e.toSlug]) (incoming[e.toSlug] = incoming[e.toSlug] || []).push(e.from); });
+  // connected components via undirected adjacency
+  const adj = {}; pages.forEach(p => adj[p.slug] = new Set());
+  edges.forEach(e => { if (e.toSlug && bySlug[e.toSlug]) { adj[e.from].add(e.toSlug); adj[e.toSlug].add(e.from); } });
+  const seen = new Set(), comps = [];
+  for (const p of pages) { if (seen.has(p.slug)) continue; const c = []; const q = [p.slug]; seen.add(p.slug); while (q.length) { const s = q.shift(); c.push(s); adj[s].forEach(n => { if (!seen.has(n)) { seen.add(n); q.push(n); } }); } comps.push(c); }
+  // depth per node: roots = no incoming within component
+  const map = $("fmap"); map.innerHTML = "";
+  // Group funnels by category (a funnel takes the category of its first page); order follows CAT_ORDER then alphabetical
+  const CAT_ORDER = (window.__prefs && window.__prefs.cat_order) || ["Main offer", "Lead magnets", "Events & workshops"];
+  const catOf = s => (bySlug[s].category || "").trim() || "Other";
+  const groups = {}; comps.forEach(comp => { const c = catOf(comp[0]); (groups[c] = groups[c] || []).push(comp); });
+  const cats = Object.keys(groups).sort((a, b) => { const ia = CAT_ORDER.indexOf(a), ib = CAT_ORDER.indexOf(b); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b); });
+  // Rank: a page's score = live visitors (30d) + lifetime Leadpages views; a funnel takes its best page
+  const score = s => { const st = stats[s] || {}; const lp = bySlug[s].lp_history || {}; return (st.visitors || 0) * 10 + (lp.views || 0); };
+  let openCats = {}; try { openCats = JSON.parse(localStorage.getItem("sos_cats") || "{}"); } catch {}
+  for (const cat of cats) {
+    groups[cat].sort((a, b) => Math.max(...b.map(score)) - Math.max(...a.map(score)));
+    const open = openCats[cat] !== false;
+    const hd = document.createElement("div"); hd.className = "fcat" + (open ? "" : " closed"); hd.draggable = true; hd.dataset.cat = cat; hd.innerHTML = `<span class=grip title="Drag to reorder">⋮⋮</span><span class=caret>▾</span>${esc(cat)} <span class=muted style="font-weight:400;font-size:13px">${groups[cat].reduce((n, c) => n + c.length, 0)} pages</span>`; map.appendChild(hd);
+    const body = document.createElement("div"); body.className = "fcatbody" + (open ? "" : " hidden"); body.dataset.cat = cat; map.appendChild(body);
+    hd.addEventListener("dragstart", e => { e.dataTransfer.setData("text/x-cat", cat); e.dataTransfer.effectAllowed = "move"; });
+    for (const el of [hd, body]) {
+      el.addEventListener("dragover", e => { e.preventDefault(); el.classList.add("dropping"); });
+      el.addEventListener("dragleave", () => el.classList.remove("dropping"));
+      el.addEventListener("drop", async e => {
+        e.preventDefault(); el.classList.remove("dropping");
+        const slug = e.dataTransfer.getData("text/x-slug"), fromCat = e.dataTransfer.getData("text/x-cat");
+        if (slug) return movePageToCategory(slug, cat);
+        if (fromCat && fromCat !== cat) {
+          const order = cats.filter(c => c !== fromCat); order.splice(order.indexOf(cat), 0, fromCat);
+          window.__prefs.cat_order = order; await api("/api/prefs", { method: "POST", body: JSON.stringify({ cat_order: order }) }); drawFunnels();
+        }
+      });
+    }
+    hd.onclick = () => { const now = body.classList.toggle("hidden"); hd.classList.toggle("closed", now); openCats[cat] = !now; try { localStorage.setItem("sos_cats", JSON.stringify(openCats)); } catch {} redrawEdges(); };
+    const singles = document.createElement("div"); singles.className = "fsingles";
+    for (const comp of groups[cat]) {
+    if (comp.length === 1 && !edges.find(e => e.from === comp[0])) { singles.appendChild(nodeEl(bySlug[comp[0]], 0)); continue; }
+    const roots = comp.filter(s => !(incoming[s] || []).length); const depth = {}; const q = (roots.length ? roots : [comp[0]]).map(s => [s, 0]);
+    // Cycle-safe: a node gets a depth once (first visit wins). Pages that loop back (thanks → opt-in) are drawn with a return arrow.
+    while (q.length) { const [s, d] = q.shift(); if (depth[s] !== undefined || d > 20) continue; depth[s] = d; const e = edges.find(x => x.from === s); if (e && e.toSlug && bySlug[e.toSlug] && comp.includes(e.toSlug) && depth[e.toSlug] === undefined) q.push([e.toSlug, d + 1]); }
+    const cols = []; comp.forEach(s => { const d = depth[s] || 0; (cols[d] = cols[d] || []).push(s); });
+    // external targets go in a final column
+    const ext = comp.map(s => edges.find(e => e.from === s)).filter(e => e && !(e.toSlug && bySlug[e.toSlug]));
+    const lane = document.createElement("div"); lane.className = "flane";
+    cols.forEach((col, ci) => { const c = document.createElement("div"); c.className = "fcol"; col.forEach(s => c.appendChild(nodeEl(bySlug[s], ci))); lane.appendChild(c); });
+    if (ext.length) { const c = document.createElement("div"); c.className = "fcol"; ext.forEach(e => { const d = document.createElement("div"); d.className = "fnode ext"; d.dataset.ext = e.from; d.innerHTML = `<div class=ft>External</div><div class=fn>${esc(e.to.replace(/^https?:\/\//, "").slice(0, 40))}</div><div class=fu>${esc(e.to)}</div>`; c.appendChild(d); }); lane.appendChild(c); }
+    body.appendChild(lane);
+    }
+    if (singles.children.length) body.appendChild(singles);
+  }
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); map.appendChild(svg);
+  window.redrawEdges = () => { svg.innerHTML = ""; drawEdges(svg, map, edges, bySlug); };
+  drawEdges(svg, map, edges, bySlug);
+}
+function nodeEl(p, ci) {
+  const s = stats[p.slug] || {};
+  const d = document.createElement("div"); d.className = "fnode " + (p.type || "optin"); d.dataset.slug = p.slug; d.draggable = true;
+  d.addEventListener("dragstart", e => { e.dataTransfer.setData("text/x-slug", p.slug); e.dataTransfer.effectAllowed = "move"; d.classList.add("dragging"); });
+  d.addEventListener("dragend", () => d.classList.remove("dragging"));
+  const loaded = Object.keys(stats).length > 0;
+  const rate = s.visitors ? (s.leads / s.visitors * 100).toFixed(0) + "%" : loaded ? "–" : "…";
+  const opts = [`<option value="">(nothing / stays on page)</option>`].concat(pages.filter(x => x.slug !== p.slug).map(x => `<option value="/${x.slug}/" ${nextOf(p) === "/" + x.slug + "/" ? "selected" : ""}>${esc(x.name || x.slug)}</option>`), [`<option value="__custom" ${nextOf(p) && !targetSlug(nextOf(p)) ? "selected" : ""}>Custom URL…</option>`]).join("");
+  const label = p.type === "thanks" ? "Button goes to" : "After submit";
+  d.innerHTML = `<div class=ft>${esc(p.type)} ${p.status === "live" ? '<span class="pill live" style="margin-left:4px">live</span>' : '<span class="pill draft" style="margin-left:4px">draft</span>'}</div>
+    <div class=fn>${esc(p.name || p.headline || p.slug)}</div><div class=fu>${esc(p.domain || "")}/${esc(p.slug)}/</div>
+    <div class=fthumb><iframe loading="lazy" tabindex="-1" title="" src="${p.status === "live" ? `https://${esc(p.domain || location.host)}/${p.slug}/?thumb=1` : `/${p.slug}/?preview&thumb=1`}" sandbox="allow-scripts allow-same-origin" allow="autoplay 'none'; fullscreen 'none'; microphone 'none'; camera 'none'"></iframe><a href="#edit/${p.slug}" title="Open"></a></div>
+    <div class=fs><span><b>${s.visitors ?? (loaded ? "–" : "…")}</b> visitors</span><span><b>${s.clicks ?? (loaded ? "–" : "…")}</b> clicked</span><span><b>${s.leads ?? (loaded ? "–" : "…")}</b> leads</span><span><b>${rate}</b></span></div>
+    ${p.lp_history ? `<div class=fs style="margin-top:4px;font-size:11px" title="Lifetime totals from Leadpages, before the move"><span>Leadpages:</span><span><b>${(p.lp_history.views || 0).toLocaleString("en-AU")}</b> views</span><span><b>${p.lp_history.conversions || 0}</b> leads</span><span><b>${esc(p.lp_history.rate || "–")}</b></span></div>` : ""}
+    <div class=fnext><label>${label}</label><select>${opts}</select></div>
+    <div class=fa><a class="btn ghost sm" href="#edit/${p.slug}">Edit</a>${p.status === "live" ? `<a class="btn ghost sm" href="https://${esc(p.domain || location.host)}/${p.slug}/" target="_blank" rel="noopener">View ↗</a>` : ""}<button class="btn ghost sm" data-after="${p.slug}">+ Next page</button><button class="btn ghost sm" data-reset="${p.slug}" title="Zero the visitor/lead counts from now">Reset</button></div>`;
+  d.querySelector("select").onchange = async ev => {
+    let v = ev.target.value;
+    if (v === "__custom") { v = prompt("Where should this page send people?", nextOf(p) || "https://"); if (v === null) return loadFunnels(); }
+    const fr = await api("/api/pages/" + p.slug); if (!fr.ok) return toast(fr.error || "Could not load page");
+    const full = { ...fr.page }; if (p.type === "thanks") full.cta_url = v; else full.thanks_url = v;
+    const r = await api("/api/pages", { method: "POST", body: JSON.stringify({ ...full, _force: true }) });
+    if (!r.ok) return toast(r.error);
+    const i = pages.findIndex(x => x.slug === p.slug); pages[i] = r.page; toast("Flow updated"); loadFunnels();
+  };
+  d.querySelector("[data-after]").onclick = () => { sessionStorage.setItem("sos_after", p.slug); location.hash = "#new"; };
+  d.querySelector("[data-reset]").onclick = () => resetStats(p);
+  return d;
+}
+function drawEdges(svg, map, edges, bySlug) {
+  svg.innerHTML = `<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9a9aa2"/></marker></defs>`;
+  const mr = map.getBoundingClientRect();
+  for (const e of edges) {
+    const a = map.querySelector(`[data-slug="${e.from}"]`); const b = (e.toSlug && bySlug[e.toSlug]) ? map.querySelector(`[data-slug="${e.toSlug}"]`) : map.querySelector(`[data-ext="${e.from}"]`);
+    if (!a || !b || !a.offsetParent || !b.offsetParent) continue;
+    const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+    const x1 = ra.right - mr.left + map.scrollLeft, y1 = ra.top + ra.height / 2 - mr.top + map.scrollTop, x2 = rb.left - mr.left + map.scrollLeft, y2 = rb.top + rb.height / 2 - mr.top + map.scrollTop;
+    const c = Math.max(30, (x2 - x1) / 2);
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", `M${x1},${y1} C${x1 + c},${y1} ${x2 - c},${y2} ${x2},${y2}`); path.setAttribute("fill", "none"); path.setAttribute("stroke", "#9a9aa2"); path.setAttribute("stroke-width", "1.5"); path.setAttribute("marker-end", "url(#arr)");
+    svg.appendChild(path);
+    const lbl = document.createElementNS("http://www.w3.org/2000/svg", "text"); lbl.setAttribute("x", (x1 + x2) / 2); lbl.setAttribute("y", (y1 + y2) / 2 - 6); lbl.setAttribute("text-anchor", "middle"); lbl.setAttribute("font-size", "10"); lbl.setAttribute("fill", "#9a9aa2"); lbl.setAttribute("font-family", "DM Sans"); lbl.textContent = bySlug[e.from]?.type === "thanks" ? "button" : "after opt-in"; svg.appendChild(lbl);
+  }
+}
+$("f_new").onclick = () => { location.hash = "#new"; };
+
+// Page history from the daily ledger (PostHog views/leads every day since 13 Oct 2026, Clarity behaviour once its token is set). Never expires.
+let LEDGER = null;
+async function loadHistory() {
+  if (!LEDGER) LEDGER = (await api("/api/ledger")).days;
+  const n = Number($("hist_range").value); const cut = n ? new Date(Date.now() - n * 86400e3).toISOString().slice(0, 10) : "";
+  const days = LEDGER.filter(d => d.day >= cut);
+  const t = {}, c = {};
+  for (const d of days) {
+    for (const [k, v] of Object.entries(d.posthog || {})) { const x = (t[k] = t[k] || { views: 0, visitors: 0, leads: 0, av: 0, al: 0, bv: 0, bl: 0 }); x.views += v.views || 0; x.visitors += v.visitors || 0; x.leads += v.leads || 0; x.av += v.a ? v.a.v : 0; x.al += v.a ? v.a.l : 0; x.bv += v.b ? v.b.v : 0; x.bl += v.b ? v.b.l : 0; }
+    for (const [k, v] of Object.entries((d.clarity && d.clarity.pages) || {})) { const x = (c[k] = c[k] || { sessions: 0, scroll: [], active: [], rage: 0, dead: 0, qb: 0 }); x.sessions += v.sessions || 0; if (v.scroll_depth != null) x.scroll.push(v.scroll_depth); if (v.active_time != null) x.active.push(v.active_time); x.rage += v.rage_clicks || 0; x.dead += v.dead_clicks || 0; x.qb += v.quickbacks || 0; }
+  }
+  const avg = a => a.length ? a.reduce((p, q) => p + q, 0) / a.length : null;
+  const slugs = [...new Set([...Object.keys(t), ...Object.keys(c)])].sort((a, b) => ((t[b] || {}).views || 0) - ((t[a] || {}).views || 0));
+  const withClarity = Object.keys(c).length > 0;
+  $("hist_note").textContent = `${days.filter(d => Object.keys(d.posthog || {}).length).length} days with traffic in range (first ${days.find(d => Object.keys(d.posthog || {}).length)?.day || "–"}). ` + (withClarity ? "Clarity columns are from Microsoft Clarity's daily export." : "Clarity columns fill in once the Clarity API token is set in the Worker.");
+  $("hist_rows").innerHTML = slugs.map(k => { const p = t[k] || {}, q = c[k] || {}; const rate = p.visitors ? (100 * p.leads / p.visitors).toFixed(1) + "%" : "–"; const f = v => v == null ? "–" : typeof v === "number" ? v.toLocaleString("en-AU") : v;
+    return `<tr><td><b>${esc(k)}</b></td><td>${f(p.views)}</td><td>${f(p.visitors)}</td><td>${f(p.leads)}</td><td>${rate}</td><td class=muted>${f(p.av)}</td><td class=muted>${f(p.al)}</td><td class=muted>${f(p.bv)}</td><td class=muted>${f(p.bl)}</td><td>${withClarity ? f(q.sessions) : "–"}</td><td>${q.scroll && q.scroll.length ? avg(q.scroll).toFixed(0) + "%" : "–"}</td><td>${q.active && q.active.length ? (avg(q.active) / 1000).toFixed(0) + "s" : "–"}</td><td>${withClarity ? f(q.rage) : "–"}</td><td>${withClarity ? f(q.dead) : "–"}</td><td>${withClarity ? f(q.qb) : "–"}</td></tr>`; }).join("") || `<tr><td colspan=15 class=muted>No history yet.</td></tr>`;
+}
+$("f_hist").onclick = e => { e.preventDefault(); const el = $("fhist"); el.classList.remove("hidden"); loadHistory(); el.scrollIntoView({ behavior: "smooth", block: "start" }); };
+$("hist_range").onchange = loadHistory;
+$("f_redir").onclick = e => { e.preventDefault(); const el = $("fredir"); if (el.classList.contains("hidden")) return toast("No redirects yet"); el.scrollIntoView({ behavior: "smooth", block: "start" }); };
+let rsT; window.addEventListener("resize", () => { clearTimeout(rsT); rsT = setTimeout(() => { if (!$("v_funnels").classList.contains("hidden") && pages.length) drawFunnels(); }, 150); });
+
+async function resetStats(p) {
+  if (!confirm(`Reset stats for "${p.name || p.slug}"?\n\nVisitors, leads count, conversion rate and A/B results start from zero now. Leads records and MailerLite subscribers are not touched.`)) return;
+  const r = await api("/api/pages/" + p.slug + "/reset-stats", { method: "POST" });
+  if (!r.ok) return toast(r.error || "Failed");
+  stats = {}; toast("Stats reset.");
+  route();
+}
+
+// ---------- health ----------
+function drawStatus(r) {
+  const bar = $("statusbar"); if (!r || r.ok === null) { bar.classList.add("hidden"); return; }
+  bar.classList.remove("hidden");
+  const bad = (r.checks || []).filter(c => !c.ok);
+  bar.style.background = r.ok ? "var(--greenbg)" : "#FBE9E6"; bar.style.color = r.ok ? "var(--green)" : "var(--accent)";
+  bar.innerHTML = r.ok ? `<b>All systems OK</b> <span style="opacity:.8">checked ${new Date(r.ts).toLocaleString("en-AU")}</span>`
+    : `<b>${bad.length} check${bad.length > 1 ? "s" : ""} failing:</b> ${bad.map(c => esc(c.name)).join(", ")} <a href="#health" style="margin-left:auto;color:inherit">Details</a>`;
+}
+async function loadHealth(showView) {
+  if (showView) show("v_health");
+  const r = await api("/api/health"); drawStatus(r);
+  if (!showView) return;
+  $("h_when").textContent = r.ts ? "Last run " + new Date(r.ts).toLocaleString("en-AU") + " (runs every 6 hours)" : "Not run yet";
+  $("h_rows").innerHTML = (r.checks || []).map(c => `<tr><td>${esc(c.name)}</td><td><span class="pill ${c.ok ? "live" : "test"}">${c.ok ? "OK" : "FAIL"}</span></td><td class=muted>${esc(c.detail)}</td></tr>`).join("") || `<tr><td colspan=3 class=muted>No checks yet. Click Run checks now.</td></tr>`;
+  const sn = await api("/api/snapshots");
+  $("h_backup").textContent = sn.last ? `A full snapshot of every page is saved automatically on every change. Last: ${new Date(sn.last.ts).toLocaleString("en-AU")} (${sn.last.reason})${sn.last.r2 ? ", mirrored to R2" : ""}.` : "No snapshots yet (one is written on the next save).";
+  $("h_snaps").innerHTML = (sn.snapshots || []).slice(0, 15).map(t => `<a href="/api/snapshots/${encodeURIComponent(t)}">${new Date(t).toLocaleString("en-AU")}</a>`).join(" · ");
+}
+$("h_run").onclick = async () => { $("h_when").textContent = "Running..."; await api("/api/health?run=1"); loadHealth(true); toast("Checks complete"); };
+
+// ---------- history ----------
+$("e_hist").onclick = async () => {
+  if (!cur.slug || cur._create) return toast("Save the page first");
+  const r = await api("/api/history/" + cur.slug);
+  if (!r.versions.length) return toast("No saved versions yet");
+  const pick = prompt("Restore which version? Enter a number:\n" + r.versions.map((v, i) => `${i + 1}. ${new Date(v.updated_at).toLocaleString("en-AU")} · ${v.status} · ${(v.headline || "").slice(0, 50)}`).join("\n"));
+  const v = r.versions[Number(pick) - 1]; if (!v) return;
+  cur = { ...v.page, status: cur.status }; openEditorFrom(cur); toast("Version loaded. Save or publish to keep it.");
+};
+function openEditorFrom(p) {
+  for (const k of F) $("f_" + k).value = p[k] || "";
+  $("f_type").value = p.type || "optin"; $("t_headline").value = p.type === "thanks" ? p.headline || "" : ""; $("t_subheadline").value = p.type === "thanks" ? p.subheadline || "" : "";
+  $("t_theme").value = p.theme || "light"; $("t_video_embed").value = p.video_embed || ""; $("t_cta_text").value = p.cta_text || ""; $("t_cta_url").value = p.cta_url || ""; $("t_ig").checked = p.ig_capture !== false; $("t_ig_prompt").value = p.ig_prompt || ""; fillThanksExtra(p);
+  $("c_html").value = p.html || ""; $("c_button").value = p.form_button || ""; $("c_thanks_url").value = p.thanks_url || "/thanks/";
+  $("f_group").value = p.mailerlite_group_id || ""; $("c_group").value = p.mailerlite_group_id || ""; $("b_group").value = p.mailerlite_group_id || ""; $("b_thanks_url").value = p.thanks_url || ""; $("b_button").value = p.form_button || "";
+  $("ff_name").checked = (p.form_fields || []).includes("name"); $("ff_phone").checked = (p.form_fields || []).includes("phone");
+  $("f_ab").checked = !!p.ab_test; $("cards").innerHTML = ""; (p.cards || []).forEach(cardRow); typeChanged(); renderPreview();
+}
+
+// ---------- visual editor ----------
+$("b_open").onclick = () => {
+  const p = collect();
+  SOSBuilder.open({ ...cur, ...p }, async (data, publish) => {
+    Object.assign(cur, data); const q = { ...collect(), ...data }; if (cur._link_from) q._link_from = cur._link_from;
+    if (!q.slug) { toast("Add a slug first (close the editor, fill Slug, reopen)"); return; }
+    if (publish) q.status = "live";
+    let r = await api("/api/pages", { method: "POST", body: JSON.stringify(q) });
+    if (!r.ok && r.stale) { if (!confirm(r.error + "\n\nOK = overwrite.")) return; r = await api("/api/pages", { method: "POST", body: JSON.stringify({ ...q, _force: true }) }); }
+    if (!r.ok) return toast(r.error);
+    cur = r.page; cur._loaded_at = r.page.updated_at; $("f_slug").disabled = true; history.replaceState(null, "", "#edit/" + cur.slug);
+    $("e_status").innerHTML = `<span class="pill ${cur.status === "live" ? "live" : "draft"}">${cur.status}</span>`;
+    toast(publish ? "Published. Live now." : "Draft saved."); if (publish) { SOSBuilder.close(); renderPreview(); }
+  });
+};
+$("e_visual").onclick = async () => {
+  const p = collect();
+  if (!p.slug) return toast("Save the page first");
+  // render the current page to HTML, then lift the body into the visual editor as a new draft copy
+  const html = await fetch("/api/preview", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(p) }).then(r => r.text());
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  doc.querySelectorAll("script,.sticky").forEach(n => n.remove());
+  const main = doc.querySelector("main") || doc.body;
+  const css = [...doc.querySelectorAll("style")].map(s => s.textContent).join("\n");
+  cur = { ...p, slug: p.slug + "-visual", name: (p.name || p.slug) + " (visual)", type: "builder", status: "draft", html: main.outerHTML, css, gjs: null, _create: true, _loaded_at: undefined };
+  $("f_slug").disabled = false; $("f_slug").value = cur.slug; $("f_name").value = cur.name; $("f_type").value = "builder"; typeChanged();
+  $("e_title").textContent = "New page (visual copy)"; $("e_status").innerHTML = `<span class="pill draft">draft</span>`; history.replaceState(null, "", "#new");
+  $("b_group").value = cur.mailerlite_group_id || ""; $("b_thanks_url").value = cur.thanks_url || ""; $("b_button").value = cur.form_button || "";
+  toast("Draft copy made. Opening the visual editor…"); $("b_open").click();
+};
+
+// ---------- leads ----------
+function breakCard(title, rows, total) {
+  const max = rows.length ? rows[0][1] : 1;
+  return `<div class="card" style="flex:1;min-width:220px;padding:16px"><h3 style="margin-bottom:10px">${title}</h3>${rows.length ? rows.slice(0, 8).map(([k, n]) => `<div style="display:flex;align-items:center;gap:8px;font-size:13px;margin:6px 0"><span style="flex:0 0 120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(k)}">${esc(k)}</span><span style="flex:1;height:8px;background:var(--panel);border-radius:4px;overflow:hidden"><span style="display:block;height:100%;width:${Math.round(n / max * 100)}%;background:var(--accent)"></span></span><b style="flex:0 0 52px;text-align:right">${n} <span class=muted style="font-weight:400">${total ? Math.round(n / total * 100) : 0}%</span></b></div>`).join("") : `<p class=muted style="margin:0;font-size:13px">No data yet</p>`}</div>`;
+}
+async function loadLeadStats() {
+  const s = await api("/api/leads/stats"); if (!s.ok) return;
+  const spark = s.series.map(d => d.n), mx = Math.max(1, ...spark);
+  const bars = s.series.map(d => `<span title="${d.day}: ${d.n}" style="flex:1;display:flex;align-items:flex-end;height:28px"><span style="width:100%;height:${Math.max(2, Math.round(d.n / mx * 28))}px;background:${d.n ? "var(--accent)" : "var(--line)"};border-radius:2px"></span></span>`).join("");
+  $("lkpis").innerHTML = [["Today", s.today], ["Last 7 days", s.week], ["Last 30 days", s.month], ["Per day (30d avg)", s.per_day_30]].map(([k, v]) => `<div class=kpi><div class=v>${v}</div><div class=k>${k}</div></div>`).join("");
+  $("lbreak").innerHTML = breakCard("By page (30d)", s.by_page, s.month) + breakCard("By source (30d)", s.by_source, s.month) + (s.by_campaign.length ? breakCard("By campaign (30d)", s.by_campaign, s.month) : "") +
+    `<div class="card" style="flex:1;min-width:220px;padding:16px"><h3 style="margin-bottom:10px">Last 14 days</h3><div style="display:flex;gap:3px;align-items:flex-end">${bars}</div><p class=muted style="margin:8px 0 0;font-size:12px">${s.total} leads since ${s.days_tracked} day${s.days_tracked === 1 ? "" : "s"} ago</p></div>`;
+}
+
+// Lead finder: full-name guess from name + email, then search links (Instagram, Google, LinkedIn, Facebook) and handle guesses.
+async function findLead(a, name, email) {
+  const r = await (await fetch(`/api/find?name=${encodeURIComponent(name)}&email=${encodeURIComponent(email)}`)).json();
+  const e = v => String(v || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const box = document.createElement("div"); box.className = "findbox";
+  box.innerHTML = `<div style="font-weight:600;margin-bottom:4px">Likely ${e(r.full) || "unknown"}</div>` +
+    (r.links || []).map(([t, u]) => `<a href="${e(u)}" target="_blank" rel="noopener">${e(t)}</a>`).join("<br>") +
+    ((r.handles || []).length ? `<div class=muted style="margin-top:6px">Try handles</div>` + r.handles.map(h => `<a href="https://instagram.com/${e(h)}" target="_blank" rel="noopener">@${e(h)}</a>`).join(" ") : "") +
+    `<div style="margin-top:6px"><a href="#" class=muted onclick="this.closest('.findbox').remove();return false">close</a></div>`;
+  a.parentNode.appendChild(box); a.remove();
+  return false;
+}
+async function loadLeadpagesHistory() {
+  show("v_leads"); leavePeople(); $("lv_people").className = "btn ghost sm";
+  $("lv_all").className = "btn ghost sm"; $("lv_bin").className = "btn ghost sm"; $("lv_lp").className = "btn sm";
+  const r = await api("/api/leads/leadpages");
+  $("leadcount").textContent = `(${r.total} imported from Leadpages)`;
+  const fmt = d => d ? new Date(d).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" }) : "–";
+  const hist = pages.filter(p => p.lp_history).sort((a, b) => (b.lp_history.views || 0) - (a.lp_history.views || 0));
+  $("lkpis").innerHTML = [["Leads imported", r.total], ["From", fmt(r.first)], ["To", fmt(r.last)], ["Pages with view history", hist.length]].map(([k, v]) => `<div class=kpi><div class=v style="font-size:${String(v).length > 6 ? "20px" : ""}">${v}</div><div class=k>${k}</div></div>`).join("");
+  $("lbreak").innerHTML = breakCard("Leads by page (all time)", r.by_page.slice(0, 12), r.total) +
+    `<div class="card" style="flex:2;min-width:320px;padding:16px"><h3 style="margin-bottom:10px">Page views on Leadpages (lifetime totals)</h3><table style="font-size:13px"><thead><tr><th>Page</th><th>Views</th><th>Visitors</th><th>Leads</th><th>Rate</th></tr></thead><tbody>${hist.map(p => `<tr><td>${esc(p.name || p.slug)}</td><td>${p.lp_history.views.toLocaleString("en-AU")}</td><td>${p.lp_history.visitors.toLocaleString("en-AU")}</td><td>${p.lp_history.conversions}</td><td>${esc(p.lp_history.rate)}</td></tr>`).join("")}</tbody></table></div>`;
+  const abPages = pages.filter(p => Array.isArray(p.lp_ab_history) && p.lp_ab_history.length);
+  const fmtd = d => new Date(d).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "2-digit" });
+  if (abPages.length) $("lbreak").innerHTML += `<div class="card" style="flex-basis:100%;padding:16px"><h3 style="margin-bottom:6px">Split tests on Leadpages (leads per variant)</h3><p class=muted style="margin:0 0 10px;font-size:12px">Leadpages kept the leads for each variant but dropped the per-variant view counts in their migration, so conversion rates can't be rebuilt. The lead totals and date ranges are exact.</p><div style="display:flex;gap:16px;flex-wrap:wrap">${abPages.map(p => `<table style="flex:1;min-width:300px;font-size:13px"><thead><tr><th colspan=3>${esc(p.name || p.slug)}</th></tr></thead><tbody>${p.lp_ab_history.map(v => `<tr><td>${esc(v.name)}</td><td><b>${v.leads}</b></td><td class=muted>${fmtd(v.first)} – ${fmtd(v.last)}</td></tr>`).join("")}</tbody></table>`).join("")}</div></div>`;
+  $("leadrows").innerHTML = r.leads.map(l => `<tr><td class=muted>${new Date(l.ts).toLocaleString("en-AU")}</td><td><a class="pemail" href="#" data-email="${esc(l.email)}"><b>${esc(l.email)}</b></a></td><td>${esc(l.name)}</td><td></td><td></td><td class=muted>Leadpages</td><td>${esc(l.page || "")}<br><span class=muted style="font-size:11px">${esc(l.source_name)}</span></td><td></td><td><span class="pill" style="background:#eee">imported</span></td><td></td></tr>`).join("") || `<tr><td colspan=10 class=muted>Nothing imported yet.</td></tr>`;
+}
+let LEADS = [], LEADS_BIN = false, LP_LEADS = null;
+function leadRow(l, bin) {
+  const lp = l.origin === "leadpages";
+  return `<tr><td class=muted>${new Date(l.ts).toLocaleString("en-AU")}</td><td><b>${esc(l.email)}</b></td><td>${esc(l.name)}</td><td>${esc(l.phone)}</td><td>${l.instagram ? `<a href="https://instagram.com/${esc(l.instagram)}" target="_blank" rel="noopener">@${esc(l.instagram)}</a>${l.ig && l.ig.followers_count != null ? `<br><span class=muted>${Number(l.ig.followers_count).toLocaleString("en-AU")} followers</span>` : ""}` : `<a class="muted lfind" href="#" data-name="${esc(l.name || "")}" data-email="${esc(l.email || "")}">find</a>`}</td><td class=muted>${esc(lp ? l.source_name : (l.source || ""))}</td><td class=muted style="font-size:11px">${esc(l.campaign || "")}</td><td>${esc(l.page)}</td><td>${esc(l.variant || "")}</td><td class=muted style="font-size:11px">${esc(l.group || "")}</td><td>${lp ? "" : l.synced ? `<span class="pill live">synced</span>` : `<span class="pill test" title="${esc(l.sync_error)}">failed</span>`}</td><td class=muted>${lp ? "Leadpages" : BRAND}</td><td style="white-space:nowrap"><button class="btn ghost sm pemail" data-email="${esc(l.email)}">Profile</button> ${lp ? "" : `<button class="btn ghost sm" data-lead="${esc(l.id)}" data-act="${bin ? "restore" : "trash"}">${bin ? "Restore" : "Remove"}</button>`}</td></tr>`;
+}
+function renderLeadRows() {
+  const q = ($("lq").value || "").trim().toLowerCase(), src = $("lsrc").value, pg = $("lpage").value, inc = $("linclp").checked;
+  let rows = LEADS.slice(); if (inc && !LEADS_BIN && LP_LEADS) rows = rows.concat(LP_LEADS);
+  rows.sort((a, b) => String(b.ts).localeCompare(String(a.ts)));
+  const hay = l => [l.email, l.name, l.phone, l.instagram, l.source, l.source_name, l.campaign, l.page, l.variant, l.group, l.origin, new Date(l.ts).toLocaleString("en-AU")].map(v => String(v || "").toLowerCase()).join(" | ");
+  const out = rows.filter(l => (!q || q.split(/\s+/).every(w => hay(l).includes(w))) && (!src || (l.source || l.source_name || "") === src) && (!pg || l.page === pg));
+  $("leadrows").innerHTML = out.map(l => leadRow(l, LEADS_BIN)).join("") || `<tr><td colspan=13 class=muted style="padding:18px">No leads match.</td></tr>`;
+  $("lshown").textContent = `${out.length.toLocaleString("en-AU")} shown of ${rows.length.toLocaleString("en-AU")}`;
+  $("leadrows").querySelectorAll(".pemail").forEach(a => a.onclick = ev => { ev.preventDefault(); openPerson(a.dataset.email); });
+  $("leadrows").querySelectorAll("a.lfind").forEach(a => a.onclick = ev => { ev.preventDefault(); findLead(a, a.dataset.name, a.dataset.email); return false; });
+  $("leadrows").querySelectorAll("[data-lead]").forEach(b => b.onclick = async () => { const x = await api(`/api/leads/${encodeURIComponent(b.dataset.lead)}/${b.dataset.act}`, { method: "POST" }); toast(x.ok ? (LEADS_BIN ? "Restored" : "Moved to recycle bin") : x.error); loadLeads(LEADS_BIN); });
+}
+function fillLeadFilters() {
+  const all = LEADS.concat($("linclp").checked && LP_LEADS ? LP_LEADS : []);
+  const opts = (id, vals, label) => { const sel = $(id), cur = sel.value; sel.innerHTML = `<option value="">${label}</option>` + [...new Set(vals.filter(Boolean))].sort().map(v => `<option${v === cur ? " selected" : ""}>${esc(v)}</option>`).join(""); };
+  opts("lsrc", all.map(l => l.source || l.source_name), "All sources"); opts("lpage", all.map(l => l.page), "All pages");
+}
+
+// ---- People: one profile per email ----
+let PEOPLE = null;
+async function loadPeople() {
+  show("v_leads");
+  ["lv_all", "lv_bin", "lv_lp"].forEach(id => $(id).className = "btn ghost sm"); $("lv_people").className = "btn sm";
+  $("lkpis").innerHTML = ""; $("lbreak").innerHTML = ""; $("lfilter").style.display = "none"; $("ltable").parentNode.parentNode.style.display = "none"; $("leadnote").style.display = "none"; $("peoplebox").classList.remove("hidden");
+  if (!PEOPLE) { $("peoplerows").innerHTML = `<tr><td colspan=9 class=muted style="padding:18px">Loading…</td></tr>`; const r = await api("/api/people"); PEOPLE = r.people; $("leadcount").textContent = `(${PEOPLE.length} people, ${r.total_optins} opt-ins)`; }
+  renderPeople();
+}
+function renderPeople() {
+  const q = ($("pq").value || "").trim().toLowerCase();
+  const fmt = d => d ? new Date(d).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "2-digit" }) : "–";
+  const out = PEOPLE.filter(p => !q || q.split(/\s+/).every(w => [p.email, ...p.names, p.phone, p.instagram, ...p.pages, ...p.sources].join(" | ").toLowerCase().includes(w)));
+  $("pshown").textContent = `${out.length.toLocaleString("en-AU")} of ${PEOPLE.length.toLocaleString("en-AU")}`;
+  $("peoplerows").innerHTML = out.map(p => `<tr data-email="${esc(p.email)}"><td><b>${esc(p.name || "–")}</b>${p.names.length > 1 ? `<br><span class=muted style="font-size:11px">also: ${esc(p.names.filter(n => n !== p.name).join(", "))}</span>` : ""}</td><td>${esc(p.email)}</td><td><b>${p.optins}</b></td><td>${p.pages.map(x => `<span class=pd-tag>${esc(x)}</span>`).join("")}</td><td class=muted>${fmt(p.first)}</td><td class=muted>${fmt(p.last)}</td><td>${esc(p.phone)}</td><td>${p.instagram ? `@${esc(p.instagram)}${p.ig && p.ig.followers_count != null ? ` <span class=muted>(${Number(p.ig.followers_count).toLocaleString("en-AU")})</span>` : ""}` : ""}</td><td class=muted style="font-size:12px">${esc(p.sources.join(", "))}</td></tr>`).join("") || `<tr><td colspan=9 class=muted style="padding:18px">No one matches.</td></tr>`;
+  $("peoplerows").querySelectorAll("tr[data-email]").forEach(tr => tr.onclick = () => openPerson(tr.dataset.email));
+}
+$("pq").oninput = renderPeople;
+function leavePeople() { $("peoplebox").classList.add("hidden"); $("lfilter").style.display = ""; $("ltable").parentNode.parentNode.style.display = ""; $("leadnote").style.display = ""; }
+function localOptins(email) {
+  // Everything already loaded in this tab: Saad Pages leads (LEADS), Leadpages import (LP_LEADS). Enough to draw the profile instantly.
+  const e = email.toLowerCase();
+  const rows = [...(LEADS || []), ...(LP_LEADS || [])].filter(l => String(l.email || "").toLowerCase() === e).map(l => ({ id: l.id, ts: l.ts, email: e, name: l.name || "", phone: l.phone || "", instagram: l.instagram || "", ig: l.ig, page: l.page || "", source: l.origin === "leadpages" ? (l.source_name || "") : (l.source || ""), campaign: l.campaign || "", variant: l.variant || "", origin: l.origin === "leadpages" ? "leadpages" : "saad-pages" }));
+  if (!rows.length) return null;
+  rows.sort((a, b) => String(b.ts).localeCompare(String(a.ts)));
+  const names = [...new Set(rows.map(r => r.name).filter(Boolean))], local = e.split("@")[0];
+  const real = names.filter(n => n.toLowerCase() !== local && /\s/.test(n.trim())), single = names.filter(n => n.toLowerCase() !== local);
+  const withIg = rows.find(r => r.instagram);
+  return { person: { email: e, name: real[0] || single[0] || names[0] || "", names, phone: (rows.find(r => r.phone) || {}).phone || "", instagram: withIg ? withIg.instagram : "", ig: withIg ? withIg.ig : undefined, first: rows[rows.length - 1].ts, last: rows[0].ts, optins: rows.length, pages: [...new Set(rows.map(r => r.page).filter(Boolean))] }, optins: rows };
+}
+const fmtTs = x => x ? new Date(x).toLocaleString("en-AU", { dateStyle: "medium", timeStyle: "short" }) : "–", fmtD = x => x ? new Date(x).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" }) : "–";
+function renderPersonHead(p, email, extra) {
+  const days = p.first && p.last ? Math.round((new Date(p.last) - new Date(p.first)) / 86400e3) : 0;
+  return `<div class="pd-h"><div><h2>${esc(p.name || email)}</h2><div class=muted>${p.name ? `<a href="mailto:${esc(email)}">${esc(email)}</a>` : ""}${p.names && p.names.length > 1 ? ` · also signed up as ${esc(p.names.filter(n => n !== p.name).join(", "))}` : ""}</div>` +
+    `<div style="margin-top:6px;font-size:13px">${p.phone ? `📞 ${esc(p.phone)} &nbsp; ` : ""}${p.instagram ? `<a href="https://instagram.com/${esc(p.instagram)}" target=_blank rel=noopener>@${esc(p.instagram)}</a>${p.ig && p.ig.followers_count != null ? ` (${Number(p.ig.followers_count).toLocaleString("en-AU")} followers)` : ""}` : ""}<span id="pd_extra">${extra || ""}</span></div></div><button class="btn ghost sm" onclick="closePerson()">Close</button></div>` +
+    `<div class="pd-kv"><div><b>${p.optins}</b><span>Opt-ins</span></div><div><b>${(p.pages || []).length}</b><span>Pages</span></div><div><b>${fmtD(p.first)}</b><span>First seen</span></div><div><b>${days ? days + "d" : "–"}</b><span>Span</span></div></div>`;
+}
+function renderOptins(optins) {
+  return `<div class="pd-s"><h3>Opt-ins</h3><table><thead><tr><th>When</th><th>Page</th><th>Name used</th><th>Source</th><th>From</th></tr></thead><tbody>${optins.map(o => `<tr><td class=muted>${fmtTs(o.ts)}</td><td><b>${esc(o.page)}</b>${o.variant ? ` <span class=muted>${esc(o.variant)}</span>` : ""}${o.bin ? ` <span class="pill test">bin</span>` : ""}</td><td>${esc(o.name)}</td><td class=muted>${esc(o.source)}${o.campaign ? `<br><span style="font-size:11px">${esc(o.campaign)}</span>` : ""}</td><td class=muted>${o.origin === "leadpages" ? "Leadpages" : BRAND}</td></tr>`).join("")}</tbody></table></div>`;
+}
+function renderML(ml) {
+  if (ml && ml.found) return `<h3>MailerLite</h3><p style="margin:0 0 6px;font-size:13px">Status <b>${esc(ml.status)}</b> · subscribed ${fmtD(ml.subscribed_at)} · ${ml.sent || 0} emails sent, ${ml.opens || 0} opens, ${ml.clicks || 0} clicks${ml.open_rate != null ? ` (${(() => { const v = Number(ml.open_rate.float ?? ml.open_rate); return Math.round(v > 1 ? v : v * 100); })()}% open rate)` : ""}${ml.last_opened ? ` · last opened ${fmtD(ml.last_opened)}` : ""} · <a href="${esc(ml.url)}" target=_blank rel=noopener>open in MailerLite</a></p><div>${(ml.groups || []).map(g => `<span class=pd-tag>${esc(g)}</span>`).join("") || "<span class=muted>no groups</span>"}</div>`;
+  if (ml && ml.found === false) return `<h3>MailerLite</h3><p class=muted style="font-size:13px">Not a subscriber (never synced, or unsubscribed and deleted).</p>`;
+  return `<h3>MailerLite</h3><p class=muted style="font-size:13px">${esc((ml && ml.error) || "Unavailable")}</p>`;
+}
+function renderPH(ph) {
+  if (ph && ph.events && ph.events.length) {
+    const pv = Object.entries(ph.pages).sort((a, b) => b[1] - a[1]);
+    return `<h3>Page views (PostHog, since 13 Oct 2026)</h3><p style="margin:0 0 6px;font-size:13px">${ph.events.filter(e => e.event === "$pageview").length} views across ${pv.length} pages · first ${fmtD(ph.first)} · last ${fmtD(ph.last)}</p><div style="margin-bottom:8px">${pv.map(([k, v]) => `<span class=pd-tag>${esc(k)} ×${v}</span>`).join("")}</div><details><summary style="cursor:pointer;font-size:13px">Timeline (${ph.events.length})</summary><table>${ph.events.slice(0, 150).map(e => `<tr><td class=muted>${fmtTs(e.ts)}</td><td>${e.event === "lead_submitted" ? "<b>opted in</b>" : "viewed"} ${esc(e.page || "")}${e.variant ? ` <span class=muted>${esc(e.variant)}</span>` : ""}</td><td class=muted>${esc(e.ref || "")}</td></tr>`).join("")}</table></details>`;
+  }
+  if (ph && ph.error) return `<h3>Page views</h3><p class=muted style="font-size:13px">${esc(ph.error)}</p>`;
+  return `<h3>Page views</h3><p class=muted style="font-size:13px">No tracked visits since PostHog went in (13 Oct 2026).</p>`;
+}
+let PERSON_SEQ = 0;
+async function openPerson(email) {
+  const seq = ++PERSON_SEQ; const d = $("pdrawer"); d.classList.remove("hidden"); $("pdrawer_panel").scrollTop = 0;
+  const draw = (p, optins, find) => { $("pdrawer_body").innerHTML = renderPersonHead(p, email) + renderOptins(optins) + `<div class="pd-s" id="pd_ml"><h3>MailerLite</h3><p class=muted style="font-size:13px">Loading…</p></div><div class="pd-s" id="pd_ph"><h3>Page views</h3><p class=muted style="font-size:13px">Loading…</p></div>` + (find && find.links ? `<div class="pd-s"><h3>Find them</h3><div style="font-size:13px;line-height:1.9">${find.links.map(([t, u]) => `<a href="${esc(u)}" target=_blank rel=noopener>${esc(t)}</a>`).join(" · ")}${(find.handles || []).length ? `<br><span class=muted>Try:</span> ${find.handles.map(x => `<a href="https://instagram.com/${esc(x)}" target=_blank rel=noopener>@${esc(x)}</a>`).join(" ")}` : ""}</div></div>` : `<div class="pd-s" id="pd_find"></div>`); };
+  // 1. Instant: draw from what this tab already has.
+  const local = localOptins(email);
+  if (local) draw(local.person, local.optins, null); else $("pdrawer_body").innerHTML = `<div class="pd-h"><div><h2>${esc(email)}</h2><div class=muted>Loading…</div></div><button class="btn ghost sm" onclick="closePerson()">Close</button></div>`;
+  // 2. In parallel: the server's full opt-in list (adds recycle-bin rows and find links), MailerLite, PostHog.
+  const q = encodeURIComponent(email);
+  api("/api/person?only=optins&email=" + q).then(r => { if (seq !== PERSON_SEQ || !r.ok) return; const keepML = $("pd_ml") && $("pd_ml").innerHTML, keepPH = $("pd_ph") && $("pd_ph").innerHTML; if (!local || r.optins.length !== local.optins.length) { draw(r.person, r.optins, r.find); if (keepML) $("pd_ml").innerHTML = keepML; if (keepPH) $("pd_ph").innerHTML = keepPH; } else if ($("pd_find")) $("pd_find").innerHTML = r.find && r.find.links ? `<h3>Find them</h3><div style="font-size:13px;line-height:1.9">${r.find.links.map(([t, u]) => `<a href="${esc(u)}" target=_blank rel=noopener>${esc(t)}</a>`).join(" · ")}${(r.find.handles || []).length ? `<br><span class=muted>Try:</span> ${r.find.handles.map(x => `<a href="https://instagram.com/${esc(x)}" target=_blank rel=noopener>@${esc(x)}</a>`).join(" ")}` : ""}</div>` : ""; });
+  api("/api/person?only=ml&email=" + q).then(r => { if (seq !== PERSON_SEQ || !$("pd_ml")) return; $("pd_ml").innerHTML = renderML(r.mailerlite); if (r.mailerlite && r.mailerlite.location && $("pd_extra") && !$("pd_extra").textContent) $("pd_extra").innerHTML = ` &nbsp; 📍 ${esc(r.mailerlite.location)}`; });
+  api("/api/person?only=ph&email=" + q).then(r => { if (seq !== PERSON_SEQ || !$("pd_ph")) return; $("pd_ph").innerHTML = renderPH(r.posthog); const ph = r.posthog; if (ph && $("pd_extra")) $("pd_extra").innerHTML = `${ph.location ? ` &nbsp; 📍 ${esc(ph.location)}` : ""}${ph.device ? ` &nbsp; ${esc(ph.device)}` : ""}`; });
+}
+function closePerson() { $("pdrawer").classList.add("hidden"); }
+$("pdrawer_bg").onclick = closePerson; document.addEventListener("keydown", e => { if (e.key === "Escape") closePerson(); });
+async function loadLeads(bin) {
+  show("v_leads"); leavePeople(); $("lv_people").className = "btn ghost sm";
+  $("lv_lp").className = "btn ghost sm";
+  if (!bin) loadLeadStats(); else { $("lkpis").innerHTML = ""; $("lbreak").innerHTML = ""; }
+  $("lv_all").className = bin ? "btn ghost sm" : "btn sm"; $("lv_bin").className = bin ? "btn sm" : "btn ghost sm";
+  const r = await api(bin ? "/api/leads/trash" : "/api/leads");
+  LEADS = r.leads; LEADS_BIN = bin;
+  $("leadcount").textContent = bin ? `(${r.leads.length} in bin)` : `(${r.total} total)`;
+  $("linclp").parentNode.style.display = bin ? "none" : "";
+  if (!bin && $("linclp").checked && !LP_LEADS) LP_LEADS = (await api("/api/leads/leadpages")).leads;
+  fillLeadFilters(); renderLeadRows();
+}
+(function () {
+  try { $("linclp").checked = localStorage.getItem("sos_inclp") !== "0"; } catch (e) { $("linclp").checked = true; }
+  $("lq").oninput = renderLeadRows; $("lsrc").onchange = renderLeadRows; $("lpage").onchange = renderLeadRows;
+  $("linclp").onchange = async () => { try { localStorage.setItem("sos_inclp", $("linclp").checked ? "1" : "0"); } catch (e) {} if ($("linclp").checked && !LP_LEADS) LP_LEADS = (await api("/api/leads/leadpages")).leads; fillLeadFilters(); renderLeadRows(); };
+})();
+
+// Hand-off import: /admin#import=<base64 json> (used once to bring Leadpages history across from the Leadpages tab)
+(async function () {
+  if (!location.hash.startsWith("#import=")) return;
+  try {
+    const raw = decodeURIComponent(location.hash.slice(8)); const data = JSON.parse(decodeURIComponent(escape(atob(raw))));
+    history.replaceState(null, "", "#leads-leadpages");
+    const r = await api("/api/import/leadpages", { method: "POST", body: JSON.stringify(data) });
+    alert(r.ok ? `Imported ${r.leads} leads and ${r.pages} page histories from Leadpages.` : "Import failed: " + r.error);
+  } catch (e) { alert("Import failed: " + e.message); }
+})();
+boot();
+</script>
+</body>
+</html>
