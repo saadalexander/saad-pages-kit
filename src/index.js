@@ -295,7 +295,8 @@ async function posthogStats(env) {
   const q = `SELECT properties.page AS page, properties.variant AS variant,
     uniqIf(distinct_id, event = '$pageview') AS visitors,
     uniqIf(distinct_id, event IN ('lead_submitted','form_completed')) AS leads,
-    uniqIf(distinct_id, event = 'cta_click') AS clickers
+    uniqIf(distinct_id, event = 'cta_click') AS clickers,
+    uniqIf(distinct_id, event IN ('lead_submitted','form_completed') AND properties.backfill IS NULL) AS tracked
     FROM events WHERE timestamp > now() - INTERVAL 30 DAY AND event IN ('$pageview','lead_submitted','form_completed','cta_click')${excl}
     GROUP BY page, variant`;
   const r = await fetch(`${env.POSTHOG_API_HOST || "https://us.posthog.com"}/api/projects/${env.POSTHOG_PROJECT_ID}/query/`, {
@@ -306,10 +307,11 @@ async function posthogStats(env) {
   if (!r.ok) return { ok: false, error: "PostHog " + r.status };
   const data = await r.json();
   const stats = {};
-  for (const [page, variant, v, l, c] of data.results || []) {
+  // tracked = leads made while the page was counting visitors (imported history, flagged backfill, is left out of the rate).
+  for (const [page, variant, v, l, c, t] of data.results || []) {
     if (!page) continue;
-    const s = (stats[page] = stats[page] || { visitors: 0, leads: 0, clicks: 0, a: { v: 0, l: 0 }, b: { v: 0, l: 0 } });
-    s.visitors += v; s.leads += l; s.clicks += c || 0;
+    const s = (stats[page] = stats[page] || { visitors: 0, leads: 0, clicks: 0, tracked: 0, a: { v: 0, l: 0 }, b: { v: 0, l: 0 } });
+    s.visitors += v; s.leads += l; s.clicks += c || 0; s.tracked += t == null ? l : t;
     if (variant === "a" || variant === "b") { s[variant].v += v; s[variant].l += l; }
   }
   const out = { ok: true, stats };
@@ -327,7 +329,7 @@ async function doh(name, type) {
 async function runHealth(env) {
   const checks = [];
   const add = (name, ok, detail = "") => checks.push({ name, ok: !!ok, detail });
-  const pages = (await listPages(env)).filter(p => p.status === "live" && p.domain && p.type !== "thanks");
+  const pages = (await listPages(env)).filter(p => p.status === "live" && p.domain && p.type !== "thanks" && p.type !== "external");
   // Note: a Worker fetching its own zone bypasses routes, so "what a visitor sees" is verified by the external weekly monitor.
   for (const p of pages) {
     try {
@@ -454,8 +456,8 @@ async function peopleIndex(env, fresh = false) {
   const cached = !fresh && await env.DB.get("cache:people", "json");
   if (cached && Date.now() - cached.t < 24 * 3600e3) return cached.rows;
   const [live, bin, lp] = await Promise.all([kvAll(env, "lead:"), kvAll(env, "trash:lead:"), kvAll(env, "lplead:")]);
-  const slim = (l, origin, binned) => ({ id: l.id, ts: l.ts, email: String(l.email || "").toLowerCase().trim(), name: l.name || "", phone: l.phone || "", instagram: l.instagram || "", ig: l.ig && l.ig.followers_count != null ? { followers_count: l.ig.followers_count, name: l.ig.name } : undefined, page: l.page || "", source: origin === "leadpages" ? (l.source_name || "") : (l.source || ""), campaign: l.campaign || "", variant: l.variant || "", group: l.group || "", synced: l.synced, origin, bin: binned || undefined });
-  const rows = [...live.map(l => slim(l, "saad-pages")), ...bin.map(l => slim(l, "saad-pages", true)), ...lp.map(l => slim(l, "leadpages"))].sort((a, b) => String(b.ts).localeCompare(String(a.ts)));
+  const slim = (l, origin, binned) => ({ id: l.id, ts: l.ts, email: String(l.email || "").toLowerCase().trim(), name: l.name || "", phone: l.phone || "", instagram: l.instagram || "", ig: l.ig && l.ig.followers_count != null ? { followers_count: l.ig.followers_count, name: l.ig.name } : undefined, page: l.page || "", source: origin === "leadpages" ? (l.source_name || "") : (l.source || ""), campaign: l.campaign || "", variant: l.variant || "", group: l.group || "", synced: l.synced, origin, app: l.app || undefined, bin: binned || undefined });
+  const rows = [...live.map(l => slim(l, l.app ? String(l.app).toLowerCase() : "saad-pages")), ...bin.map(l => slim(l, l.app ? String(l.app).toLowerCase() : "saad-pages", true)), ...lp.map(l => slim(l, "leadpages"))].sort((a, b) => String(b.ts).localeCompare(String(a.ts)));
   await env.DB.put("cache:people", JSON.stringify({ t: Date.now(), rows }), { expirationTtl: 86400 });
   return rows;
 }
@@ -830,6 +832,8 @@ export default {
         const prev = render(p, env).replace(/<body([^>]*)>/i, `<body$1>${banner}`);
         return html(url.searchParams.get("thumb") === "1" ? thumbMode(prev) : prev, 200, { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" });
       }
+      // An app page lives somewhere else (its own Worker or site) and is listed here for its numbers: send visitors to it.
+      if (p && p.type === "external" && p.status === "live" && /^https:\/\//.test(p.url || "")) return Response.redirect(p.url, 302);
       if (!p || p.status !== "live") return (await leadpagesFallback(req, env)) || html("<!doctype html><title>Not found</title><p style='font-family:sans-serif;padding:40px'>Page not found.</p>", 404);
       if (url.searchParams.get("thumb") === "1") return html(thumbMode(brandIcons(render(p, env), url.hostname, env)), 200, { "Cache-Control": "public, max-age=300" });
       return html(brandIcons(render(p, env), url.hostname, env), 200, { "Cache-Control": "public, max-age=60" });

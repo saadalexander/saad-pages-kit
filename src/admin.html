@@ -622,8 +622,8 @@ async function funnelKpis() {
 try { allTime = localStorage.getItem("sos_alltime") === "1"; } catch {}
 function patchNodeStats() {
   document.querySelectorAll("#fmap .fnode[data-slug]").forEach(d => {
-    const s = stats[d.dataset.slug] || {}; const rate = s.visitors ? (s.leads / s.visitors * 100).toFixed(0) + "%" : "–";
-    const fs = d.querySelector(".fs"); if (fs) fs.innerHTML = `<span><b>${s.visitors ?? "–"}</b> visitors</span><span><b>${s.clicks ?? "–"}</b> clicked</span><span><b>${s.leads ?? "–"}</b> leads</span><span><b>${rate}</b></span>`;
+    const s = stats[d.dataset.slug] || {}; const rate = s.visitors ? ((s.tracked ?? s.leads) / s.visitors * 100).toFixed(0) + "%" : "–";
+    const fs = d.querySelector(".fs"); if (fs) fs.innerHTML = `<span><b>${s.visitors ?? "–"}</b> visitors</span><span><b>${s.clicks ?? "–"}</b> clicked</span><span><b>${s.leads ?? "–"}</b> ${d.classList.contains("external") ? "sign-ups" : "leads"}</span><span><b>${rate}</b></span>`;
   });
   funnelKpis();
 }
@@ -717,9 +717,20 @@ function nodeEl(p, ci) {
   d.addEventListener("dragstart", e => { e.dataTransfer.setData("text/x-slug", p.slug); e.dataTransfer.effectAllowed = "move"; d.classList.add("dragging"); });
   d.addEventListener("dragend", () => d.classList.remove("dragging"));
   const loaded = Object.keys(stats).length > 0;
-  const rate = s.visitors ? (s.leads / s.visitors * 100).toFixed(0) + "%" : loaded ? "–" : "…";
+  const rate = s.visitors ? ((s.tracked ?? s.leads) / s.visitors * 100).toFixed(0) + "%" : loaded ? "–" : "…";
   const opts = [`<option value="">(nothing / stays on page)</option>`].concat(pages.filter(x => x.slug !== p.slug).map(x => `<option value="/${x.slug}/" ${nextOf(p) === "/" + x.slug + "/" ? "selected" : ""}>${esc(x.name || x.slug)}</option>`), [`<option value="__custom" ${nextOf(p) && !targetSlug(nextOf(p)) ? "selected" : ""}>Custom URL…</option>`]).join("");
   const label = p.type === "thanks" ? "Button goes to" : "After submit";
+  if (p.type === "external") {
+    // An app that lives outside Saad Pages (it sends its own events with page = this slug): numbers only, no editor.
+    d.innerHTML = `<div class=ft>app ${p.status === "live" ? '<span class="pill live" style="margin-left:4px">live</span>' : '<span class="pill draft" style="margin-left:4px">draft</span>'}</div>
+    <div class=fn>${esc(p.name || p.slug)}</div><div class=fu>${esc((p.url || "").replace(/^https?:\/\//, ""))}</div>
+    <div class=fthumb><iframe loading="lazy" tabindex="-1" title="" src="${esc(p.url || "about:blank")}" sandbox="allow-scripts allow-same-origin" allow="autoplay 'none'; fullscreen 'none'; microphone 'none'; camera 'none'"></iframe><a href="${esc(p.url || "#")}" target="_blank" rel="noopener" title="Open"></a></div>
+    <div class=fs><span><b>${s.visitors ?? (loaded ? "–" : "…")}</b> visitors</span><span><b>${s.clicks ?? (loaded ? "–" : "…")}</b> clicked</span><span><b>${s.leads ?? (loaded ? "–" : "…")}</b> sign-ups</span><span><b>${rate}</b></span></div>
+    ${p.app_history ? `<div class=fs style="margin-top:4px;font-size:11px" title="${esc(p.app_history.note || "")}"><span>Since ${esc(p.app_history.since || "")}:</span><span><b>${(p.app_history.signups || 0).toLocaleString("en-AU")}</b> sign-ups</span></div>` : ""}
+    <div class=fa>${p.url ? `<a class="btn ghost sm" href="${esc(p.url)}" target="_blank" rel="noopener">View ↗</a>` : ""}<button class="btn ghost sm" data-reset="${p.slug}" title="Zero the visitor/lead counts from now">Reset</button></div>`;
+    d.querySelector("[data-reset]").onclick = () => resetStats(p);
+    return d;
+  }
   d.innerHTML = `<div class=ft>${esc(p.type)} ${p.status === "live" ? '<span class="pill live" style="margin-left:4px">live</span>' : '<span class="pill draft" style="margin-left:4px">draft</span>'}</div>
     <div class=fn>${esc(p.name || p.headline || p.slug)}</div><div class=fu>${esc(p.domain || "")}/${esc(p.slug)}/</div>
     <div class=fthumb><iframe loading="lazy" tabindex="-1" title="" src="${p.status === "live" ? `https://${esc(p.domain || location.host)}/${p.slug}/?thumb=1` : `/${p.slug}/?preview&thumb=1`}" sandbox="allow-scripts allow-same-origin" allow="autoplay 'none'; fullscreen 'none'; microphone 'none'; camera 'none'"></iframe><a href="#edit/${p.slug}" title="Open"></a></div>
@@ -903,7 +914,7 @@ async function loadLeadpagesHistory() {
 let LEADS = [], LEADS_BIN = false, LP_LEADS = null;
 function leadRow(l, bin) {
   const lp = l.origin === "leadpages";
-  return `<tr><td class=muted>${new Date(l.ts).toLocaleString("en-AU")}</td><td><b>${esc(l.email)}</b></td><td>${esc(l.name)}</td><td>${esc(l.phone)}</td><td>${l.instagram ? `<a href="https://instagram.com/${esc(l.instagram)}" target="_blank" rel="noopener">@${esc(l.instagram)}</a>${l.ig && l.ig.followers_count != null ? `<br><span class=muted>${Number(l.ig.followers_count).toLocaleString("en-AU")} followers</span>` : ""}` : `<a class="muted lfind" href="#" data-name="${esc(l.name || "")}" data-email="${esc(l.email || "")}">find</a>`}</td><td class=muted>${esc(lp ? l.source_name : (l.source || ""))}</td><td class=muted style="font-size:11px">${esc(l.campaign || "")}</td><td>${esc(l.page)}</td><td>${esc(l.variant || "")}</td><td class=muted style="font-size:11px">${esc(l.group || "")}</td><td>${lp ? "" : l.synced ? `<span class="pill live">synced</span>` : `<span class="pill test" title="${esc(l.sync_error)}">failed</span>`}</td><td class=muted>${lp ? "Leadpages" : BRAND}</td><td style="white-space:nowrap"><button class="btn ghost sm pemail" data-email="${esc(l.email)}">Profile</button> ${lp ? "" : `<button class="btn ghost sm" data-lead="${esc(l.id)}" data-act="${bin ? "restore" : "trash"}">${bin ? "Restore" : "Remove"}</button>`}</td></tr>`;
+  return `<tr><td class=muted>${new Date(l.ts).toLocaleString("en-AU")}</td><td><b>${esc(l.email)}</b></td><td>${esc(l.name)}</td><td>${esc(l.phone)}</td><td>${l.instagram ? `<a href="https://instagram.com/${esc(l.instagram)}" target="_blank" rel="noopener">@${esc(l.instagram)}</a>${l.ig && l.ig.followers_count != null ? `<br><span class=muted>${Number(l.ig.followers_count).toLocaleString("en-AU")} followers</span>` : ""}` : `<a class="muted lfind" href="#" data-name="${esc(l.name || "")}" data-email="${esc(l.email || "")}">find</a>`}</td><td class=muted>${esc(lp ? l.source_name : (l.source || ""))}</td><td class=muted style="font-size:11px">${esc(l.campaign || "")}</td><td>${esc(l.page)}</td><td>${esc(l.variant || "")}</td><td class=muted style="font-size:11px">${esc(l.group || "")}</td><td>${lp ? "" : l.app ? `<span class="pill draft" title="Signed up in the app">app</span>` : l.synced ? `<span class="pill live">synced</span>` : `<span class="pill test" title="${esc(l.sync_error)}">failed</span>`}</td><td class=muted>${lp ? "Leadpages" : esc(l.app || BRAND)}</td><td style="white-space:nowrap"><button class="btn ghost sm pemail" data-email="${esc(l.email)}">Profile</button> ${lp ? "" : `<button class="btn ghost sm" data-lead="${esc(l.id)}" data-act="${bin ? "restore" : "trash"}">${bin ? "Restore" : "Remove"}</button>`}</td></tr>`;
 }
 function renderLeadRows() {
   const q = ($("lq").value || "").trim().toLowerCase(), src = $("lsrc").value, pg = $("lpage").value, inc = $("linclp").checked;
@@ -945,7 +956,7 @@ function leavePeople() { $("peoplebox").classList.add("hidden"); $("lfilter").st
 function localOptins(email) {
   // Everything already loaded in this tab: Saad Pages leads (LEADS), Leadpages import (LP_LEADS). Enough to draw the profile instantly.
   const e = email.toLowerCase();
-  const rows = [...(LEADS || []), ...(LP_LEADS || [])].filter(l => String(l.email || "").toLowerCase() === e).map(l => ({ id: l.id, ts: l.ts, email: e, name: l.name || "", phone: l.phone || "", instagram: l.instagram || "", ig: l.ig, page: l.page || "", source: l.origin === "leadpages" ? (l.source_name || "") : (l.source || ""), campaign: l.campaign || "", variant: l.variant || "", origin: l.origin === "leadpages" ? "leadpages" : "saad-pages" }));
+  const rows = [...(LEADS || []), ...(LP_LEADS || [])].filter(l => String(l.email || "").toLowerCase() === e).map(l => ({ id: l.id, ts: l.ts, email: e, name: l.name || "", phone: l.phone || "", instagram: l.instagram || "", ig: l.ig, page: l.page || "", source: l.origin === "leadpages" ? (l.source_name || "") : (l.source || ""), campaign: l.campaign || "", variant: l.variant || "", origin: l.origin === "leadpages" ? "leadpages" : l.app ? String(l.app).toLowerCase() : "saad-pages", app: l.app }));
   if (!rows.length) return null;
   rows.sort((a, b) => String(b.ts).localeCompare(String(a.ts)));
   const names = [...new Set(rows.map(r => r.name).filter(Boolean))], local = e.split("@")[0];
@@ -961,7 +972,7 @@ function renderPersonHead(p, email, extra) {
     `<div class="pd-kv"><div><b>${p.optins}</b><span>Opt-ins</span></div><div><b>${(p.pages || []).length}</b><span>Pages</span></div><div><b>${fmtD(p.first)}</b><span>First seen</span></div><div><b>${days ? days + "d" : "–"}</b><span>Span</span></div></div>`;
 }
 function renderOptins(optins) {
-  return `<div class="pd-s"><h3>Opt-ins</h3><table><thead><tr><th>When</th><th>Page</th><th>Name used</th><th>Source</th><th>From</th></tr></thead><tbody>${optins.map(o => `<tr><td class=muted>${fmtTs(o.ts)}</td><td><b>${esc(o.page)}</b>${o.variant ? ` <span class=muted>${esc(o.variant)}</span>` : ""}${o.bin ? ` <span class="pill test">bin</span>` : ""}</td><td>${esc(o.name)}</td><td class=muted>${esc(o.source)}${o.campaign ? `<br><span style="font-size:11px">${esc(o.campaign)}</span>` : ""}</td><td class=muted>${o.origin === "leadpages" ? "Leadpages" : BRAND}</td></tr>`).join("")}</tbody></table></div>`;
+  return `<div class="pd-s"><h3>Opt-ins</h3><table><thead><tr><th>When</th><th>Page</th><th>Name used</th><th>Source</th><th>From</th></tr></thead><tbody>${optins.map(o => `<tr><td class=muted>${fmtTs(o.ts)}</td><td><b>${esc(o.page)}</b>${o.variant ? ` <span class=muted>${esc(o.variant)}</span>` : ""}${o.bin ? ` <span class="pill test">bin</span>` : ""}</td><td>${esc(o.name)}</td><td class=muted>${esc(o.source)}${o.campaign ? `<br><span style="font-size:11px">${esc(o.campaign)}</span>` : ""}</td><td class=muted>${o.origin === "leadpages" ? "Leadpages" : o.origin === "saad-pages" ? BRAND : esc(o.app || o.origin)}</td></tr>`).join("")}</tbody></table></div>`;
 }
 function renderML(ml) {
   if (ml && ml.found) return `<h3>MailerLite</h3><p style="margin:0 0 6px;font-size:13px">Status <b>${esc(ml.status)}</b> · subscribed ${fmtD(ml.subscribed_at)} · ${ml.sent || 0} emails sent, ${ml.opens || 0} opens, ${ml.clicks || 0} clicks${ml.open_rate != null ? ` (${(() => { const v = Number(ml.open_rate.float ?? ml.open_rate); return Math.round(v > 1 ? v : v * 100); })()}% open rate)` : ""}${ml.last_opened ? ` · last opened ${fmtD(ml.last_opened)}` : ""} · <a href="${esc(ml.url)}" target=_blank rel=noopener>open in MailerLite</a></p><div>${(ml.groups || []).map(g => `<span class=pd-tag>${esc(g)}</span>`).join("") || "<span class=muted>no groups</span>"}</div>`;
