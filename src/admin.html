@@ -741,7 +741,7 @@ function nodeEl(p, ci) {
     <div class=fs><span><b>${s.visitors ?? (loaded ? "–" : "…")}</b> visitors</span><span><b>${s.clicks ?? (loaded ? "–" : "…")}</b> clicked</span><span><b>${s.leads ?? (loaded ? "–" : "…")}</b> leads</span><span><b>${rate}</b></span></div>
     ${p.lp_history ? `<div class=fs style="margin-top:4px;font-size:11px" title="Lifetime totals from Leadpages, before the move"><span>Leadpages:</span><span><b>${(p.lp_history.views || 0).toLocaleString("en-AU")}</b> views</span><span><b>${p.lp_history.conversions || 0}</b> leads</span><span><b>${esc(p.lp_history.rate || "–")}</b></span></div>` : ""}
     <div class=fnext><label>${label}</label><select>${opts}</select></div>
-    <div class=fa><a class="btn ghost sm" href="#edit/${p.slug}">Edit</a>${p.status === "live" ? `<a class="btn ghost sm" href="https://${esc(p.domain || location.host)}/${p.slug}/" target="_blank" rel="noopener">View ↗</a>` : ""}<button class="btn ghost sm" data-after="${p.slug}">+ Next page</button><button class="btn ghost sm" data-reset="${p.slug}" title="Zero the visitor/lead counts from now">Reset</button></div>`;
+    <div class=fa><a class="btn ghost sm" href="#edit/${p.slug}">Edit</a>${p.status === "live" ? `<a class="btn ghost sm" href="https://${esc(p.domain || location.host)}/${p.slug}/" target="_blank" rel="noopener">View ↗</a>` : ""}<button class="btn ghost sm" data-after="${p.slug}">+ Next page</button>${p.status === "live" ? `<button class="btn ghost sm" data-hmap="${p.slug}" title="Where people click, on phones and desktops">Clicks</button>` : ""}<button class="btn ghost sm" data-reset="${p.slug}" title="Zero the visitor/lead counts from now">Reset</button></div>`;
   d.querySelector("select").onchange = async ev => {
     let v = ev.target.value;
     if (v === "__custom") { v = prompt("Where should this page send people?", nextOf(p) || "https://"); if (v === null) return loadFunnels(); }
@@ -753,6 +753,7 @@ function nodeEl(p, ci) {
   };
   d.querySelector("[data-after]").onclick = () => { sessionStorage.setItem("sos_after", p.slug); location.hash = "#new"; };
   d.querySelector("[data-reset]").onclick = () => resetStats(p);
+  if (d.querySelector("[data-hmap]")) d.querySelector("[data-hmap]").onclick = () => openHeatmap(p);
   return d;
 }
 function drawEdges(svg, map, edges, bySlug) {

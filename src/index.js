@@ -379,11 +379,14 @@ async function posthogHeatmap(env, p, device, days) {
   if (!env.POSTHOG_PERSONAL_KEY || !env.POSTHOG_PROJECT_ID) return { ok: false, error: "PostHog not configured" };
   const base = p.type === "external" ? String(p.url || "") : `https://${p.domain || ""}/${p.slug}/`;
   if (!/^https:\/\/[^\s']+$/.test(base)) return { ok: false, error: "This page has no live address yet." };
-  const prefix = base.replace(/[\\%_]/g, m => "\\" + m);
+  const lit = x => x.replace(/[\\%_']/g, m => "\\" + m);
+  // A page that is a domain's home page (HOME_BY_HOST) is also visited at https://host/ with no slug.
+  const homes = (env.HOME_BY_HOST || "").split(",").map(x => x.trim().split("=")).filter(x => x.length === 2 && x[1].trim() === p.slug).map(x => x[0].trim()).filter(h => /^[a-z0-9.-]+$/i.test(h));
+  const urlCond = [`current_url LIKE '${lit(base)}%'`, ...homes.flatMap(h => [`current_url = 'https://${h}/'`, `current_url LIKE 'https://${lit(h)}/?%'`, `current_url LIKE 'https://${lit(h)}/#%'`])].join(" OR ");
   const widths = device === "mobile" ? "viewport_width < 768" : "viewport_width >= 1024";
   const d = Math.max(1, Math.min(90, Number(days) || 30));
   const q = `SELECT round(x * scale_factor) AS px, round(y * scale_factor) AS py, viewport_width AS vw, type, pointer_target_fixed AS fixed, count() AS n
-    FROM heatmaps WHERE timestamp > now() - INTERVAL ${d} DAY AND current_url LIKE '${prefix}%' AND ${widths} AND type IN ('click','rageclick')
+    FROM heatmaps WHERE timestamp > now() - INTERVAL ${d} DAY AND (${urlCond}) AND ${widths} AND type IN ('click','rageclick')
     GROUP BY px, py, vw, type, fixed ORDER BY n DESC LIMIT 5000`;
   const r = await fetch(`${env.POSTHOG_API_HOST || "https://us.posthog.com"}/api/projects/${env.POSTHOG_PROJECT_ID}/query/`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + env.POSTHOG_PERSONAL_KEY }, body: JSON.stringify({ query: { kind: "HogQLQuery", query: q } }) });
   if (!r.ok) return { ok: false, error: "PostHog " + r.status + " " + (await r.text()).slice(0, 200) };
@@ -875,6 +878,9 @@ function thumbMode(htmlStr) {
   if (typeof htmlStr !== "string") return htmlStr;
   const css = `<style id="sos-thumb">iframe,video,audio{visibility:hidden!important}iframe[src*="spotlightr"],iframe[src*="youtube"],iframe[src*="vimeo"],video{background:#1a1a1a!important}</style>`;
   const js = `<script>document.addEventListener("DOMContentLoaded",function(){document.querySelectorAll("iframe").forEach(function(f){f.removeAttribute("src");f.removeAttribute("allow");});document.querySelectorAll("video,audio").forEach(function(v){try{v.pause();v.muted=true;v.removeAttribute("autoplay");v.src="";}catch(e){}});});</script>`;
+  // Admin previews and the click map load pages with ?thumb=1: keep them out of every count (Meta pixel and Clarity become no-ops; PostHog drops them in before_send).
+  const quiet = `<script>window.fbq=function(){};window.fbq.loaded=!0;window.clarity=function(){};</script>`;
+  htmlStr = /<head[^>]*>/i.test(htmlStr) ? htmlStr.replace(/<head[^>]*>/i, m => m + quiet) : quiet + htmlStr;
   let out = htmlStr.replace(/<iframe\b([^>]*)\ssrc=/gi, "<iframe$1 data-thumb-src=").replace(/\sautoplay(=["'][^"']*["'])?/gi, " ");
   return out.includes("</head>") ? out.replace("</head>", css + js + "</head>") : css + js + out;
 }
