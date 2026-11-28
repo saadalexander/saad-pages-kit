@@ -558,7 +558,15 @@ export default {
     if (im && req.method === "GET") {
       const obj = await env.DB.getWithMetadata("img:" + im[1], "arrayBuffer");
       if (!obj.value) return new Response("Not found", { status: 404 });
-      return new Response(obj.value, { headers: { "Content-Type": obj.metadata?.type || "image/jpeg", "Cache-Control": "public, max-age=31536000, immutable" } });
+      const ih = { "Content-Type": obj.metadata?.type || "image/jpeg", "Cache-Control": "public, max-age=31536000, immutable", "Accept-Ranges": "bytes" };
+      // Videos: phones (Safari) only play a file that answers byte-range requests.
+      const rg = /^bytes=(\d*)-(\d*)$/.exec(req.headers.get("Range") || ""), size = obj.value.byteLength;
+      if (rg && (rg[1] || rg[2])) {
+        let start = rg[1] ? Number(rg[1]) : Math.max(0, size - Number(rg[2])), end = rg[1] && rg[2] ? Math.min(Number(rg[2]), size - 1) : size - 1;
+        if (start >= size || start > end) return new Response(null, { status: 416, headers: { "Content-Range": `bytes */${size}` } });
+        return new Response(obj.value.slice(start, end + 1), { status: 206, headers: { ...ih, "Content-Range": `bytes ${start}-${end}/${size}`, "Content-Length": String(end - start + 1) } });
+      }
+      return new Response(obj.value, { headers: ih });
     }
 
     // Health endpoint for the external monitor (token protected, no session needed)
@@ -684,13 +692,14 @@ export default {
         const form = await req.formData();
         const f = form.get("file");
         if (!f || typeof f === "string") return json({ ok: false, error: "No file" }, 400);
-        if (f.size > 8 * 1024 * 1024) return json({ ok: false, error: "Max 8 MB" }, 400);
-        const ext = ({ "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif", "image/svg+xml": "svg" })[f.type];
-        if (!ext) return json({ ok: false, error: "Use JPG, PNG, WebP, GIF or SVG" }, 400);
+        const isVideo = f.type === "video/mp4";
+        if (f.size > (isVideo ? 20 : 8) * 1024 * 1024) return json({ ok: false, error: isVideo ? "Max 20 MB for a video" : "Max 8 MB" }, 400);
+        const ext = ({ "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif", "image/svg+xml": "svg", "video/mp4": "mp4" })[f.type];
+        if (!ext) return json({ ok: false, error: "Use JPG, PNG, WebP, GIF, SVG or an MP4 video" }, 400);
         const id = crypto.randomUUID().slice(0, 8) + "." + ext;
         await env.DB.put("img:" + id, await f.arrayBuffer(), { metadata: { type: f.type, name: f.name, size: f.size, ts: new Date().toISOString() } });
         const abs = (env.API_BASE || url.origin) + "/i/" + id;
-        return json({ ok: true, url: "/i/" + id, id, absolute: abs, data: [{ src: abs, name: f.name, type: "image" }] });
+        return json({ ok: true, url: "/i/" + id, id, absolute: abs, data: [{ src: abs, name: f.name, type: isVideo ? "video" : "image" }] });
       }
       if (path === "/api/images") {
         const list = await env.DB.list({ prefix: "img:" });
