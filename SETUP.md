@@ -119,7 +119,7 @@ Then:
 4. **Test.** Submit the form with their own email. Confirm the lead shows in the admin's Leads tab, in their email tool, and that the notification email arrived.
 5. **The automation.** "When someone joins the list, send the lead magnet." Build it through your connector, or guide them. For webhook users, the Zap or scenario does both.
 
-**App pages (optional).** If they also run an app or site somewhere else, it can sit in the admin beside the pages: save a page through `POST /api/pages` with `"type": "external"`, `"url"` (its address) and `"status": "live"`. The app sends PostHog events with the property `page` set to that slug (`$pageview`, `cta_click`, `lead_submitted`), and the card shows its visitors, clicks and sign-ups. Imported old sign-ups sent with `"backfill": true` count as sign-ups but stay out of the conversion rate.
+**App pages (optional).** If they also run an app or site somewhere else, it can sit in the admin beside the pages: save a page through `POST /api/pages` with `"type": "external"`, `"url"` (its address) and `"status": "live"`. The app sends PostHog events with the property `page` set to that slug (`$pageview`, `cta_click`, `lead_submitted`), and the card shows its visitors, clicks and sign-ups. Imported old sign-ups sent with `"backfill": true` count as sign-ups but stay out of the conversion rate. For the card's Clicks button (a click map on phones and desktops), the app turns on PostHog heatmaps (`enable_heatmaps: true`). A `"note"` field shows under the card, handy for launch dates.
 
 Finish with three things: the admin URL, their live page URL, and that they can come back any time and say "make me a page for X" or "import my page from Y".
 

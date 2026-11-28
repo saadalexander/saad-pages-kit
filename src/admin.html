@@ -115,6 +115,7 @@ summary{cursor:pointer;font-weight:700;font-size:12px;letter-spacing:.1em;text-t
 #lfilter label{display:inline-flex;align-items:center;gap:6px;margin:0;font-size:12px;letter-spacing:0;text-transform:none;color:var(--muted);white-space:nowrap;cursor:pointer}
 #lfilter label input{width:auto;margin:0}
 #lshown{font-size:12px;color:var(--muted);white-space:nowrap;margin-left:auto}
+#hmap{position:fixed;inset:0;z-index:1001;background:#f4f3ef;display:flex;flex-direction:column}#hmap_bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 18px;background:#fff;border-bottom:1px solid #e6e4de}#hmap_bar h2{margin:0 8px 0 0;font-size:16px}#hmap_body{flex:1;overflow:auto;padding:16px}#hmap_stage{position:relative;margin:0 auto;transform-origin:0 0;background:#fff;box-shadow:0 4px 24px rgba(0,0,0,.08)}#hmap_stage iframe,#hmap_stage canvas{position:absolute;top:0;left:0;border:0}#hmap_stage canvas{pointer-events:none}#hmap .seg{display:inline-flex;border:1px solid #ddd;border-radius:8px;overflow:hidden}#hmap .seg button{border:0;background:#fff;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}#hmap .seg button.on{background:#222;color:#fff}
 #pdrawer{position:fixed;inset:0;z-index:1000}#pdrawer_bg{position:absolute;inset:0;background:rgba(0,0,0,.35)}#pdrawer_panel{position:absolute;top:0;left:0;bottom:0;width:min(640px,96vw);background:#fff;box-shadow:8px 0 30px rgba(0,0,0,.15);overflow-y:auto;padding:22px 26px}
 .pd-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}.pd-h h2{margin:0 0 2px;font-size:22px}.pd-h .muted{font-size:13px}.pd-kv{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 18px}.pd-kv div{background:#f6f6f4;border-radius:8px;padding:10px 12px}.pd-kv b{display:block;font-size:18px}.pd-kv span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 .pd-s{margin:18px 0}.pd-s h3{margin:0 0 8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.pd-s table{width:100%;font-size:13px}.pd-s td{padding:6px 8px 6px 0;vertical-align:top}.pd-tag{display:inline-block;background:#f0efe9;border-radius:999px;padding:2px 9px;font-size:12px;margin:0 4px 4px 0}
@@ -343,6 +344,7 @@ summary{cursor:pointer;font-weight:700;font-size:12px;letter-spacing:.1em;text-t
       <div class="card" style="padding:0;overflow:hidden"><div style="overflow-x:auto"><table style="white-space:nowrap"><thead><tr><th>Person</th><th>Email</th><th>Opt-ins</th><th>Pages</th><th>First seen</th><th>Last seen</th><th>Phone</th><th>Instagram</th><th>Sources</th></tr></thead><tbody id="peoplerows"></tbody></table></div></div>
       <p class="muted" style="font-size:12px;margin-top:10px">One row per email address across this app, the recycle bin and the Leadpages import. Click a person for their full profile.</p>
     </div>
+    <div id="hmap" class="hidden"><div id="hmap_bar"><h2 id="hmap_title">Clicks</h2><span class="seg"><button data-dev="mobile" class="on">Phone</button><button data-dev="desktop">Desktop</button></span><select id="hmap_days" style="width:auto;padding:6px 8px;font-size:12px"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option></select><span class="muted" id="hmap_note" style="font-size:13px"></span><span style="flex:1"></span><button class="btn ghost sm" id="hmap_close">Close</button></div><div id="hmap_body"><div id="hmap_stage"><iframe id="hmap_frame" tabindex="-1" title="" sandbox="allow-scripts allow-same-origin"></iframe><canvas id="hmap_canvas"></canvas></div></div></div>
     <div id="pdrawer" class="hidden"><div id="pdrawer_bg"></div><div id="pdrawer_panel"><div id="pdrawer_body"></div></div></div>
   </div>
 
@@ -726,9 +728,11 @@ function nodeEl(p, ci) {
     <div class=fn>${esc(p.name || p.slug)}</div><div class=fu>${esc((p.url || "").replace(/^https?:\/\//, ""))}</div>
     <div class=fthumb><iframe loading="lazy" tabindex="-1" title="" src="${esc(p.url || "about:blank")}" sandbox="allow-scripts allow-same-origin" allow="autoplay 'none'; fullscreen 'none'; microphone 'none'; camera 'none'"></iframe><a href="${esc(p.url || "#")}" target="_blank" rel="noopener" title="Open"></a></div>
     <div class=fs><span><b>${s.visitors ?? (loaded ? "–" : "…")}</b> visitors</span><span><b>${s.clicks ?? (loaded ? "–" : "…")}</b> clicked</span><span><b>${s.leads ?? (loaded ? "–" : "…")}</b> sign-ups</span><span><b>${rate}</b></span></div>
-    ${p.app_history ? `<div class=fs style="margin-top:4px;font-size:11px" title="${esc(p.app_history.note || "")}"><span>Since ${esc(p.app_history.since || "")}:</span><span><b>${(p.app_history.signups || 0).toLocaleString("en-AU")}</b> sign-ups</span></div>` : ""}
-    <div class=fa>${p.url ? `<a class="btn ghost sm" href="${esc(p.url)}" target="_blank" rel="noopener">View ↗</a>` : ""}<button class="btn ghost sm" data-reset="${p.slug}" title="Zero the visitor/lead counts from now">Reset</button></div>`;
+    ${p.app_history ? `<div class=fs style="margin-top:4px;font-size:11px"><span>Since ${esc(p.app_history.since || "")}:</span><span><b>${(p.app_history.signups || 0).toLocaleString("en-AU")}</b> sign-ups</span></div>` : ""}
+    ${p.note ? `<p class=muted style="margin:6px 0 0;font-size:11px;line-height:1.4">${esc(p.note)}</p>` : ""}
+    <div class=fa>${p.url ? `<a class="btn ghost sm" href="${esc(p.url)}" target="_blank" rel="noopener">View ↗</a>` : ""}<button class="btn ghost sm" data-hmap="${p.slug}" title="Where people click, on phones and desktops">Clicks</button><button class="btn ghost sm" data-reset="${p.slug}" title="Zero the visitor/lead counts from now">Reset</button></div>`;
     d.querySelector("[data-reset]").onclick = () => resetStats(p);
+    d.querySelector("[data-hmap]").onclick = () => openHeatmap(p);
     return d;
   }
   d.innerHTML = `<div class=ft>${esc(p.type)} ${p.status === "live" ? '<span class="pill live" style="margin-left:4px">live</span>' : '<span class="pill draft" style="margin-left:4px">draft</span>'}</div>
@@ -1000,6 +1004,38 @@ async function openPerson(email) {
   api("/api/person?only=ml&email=" + q).then(r => { if (seq !== PERSON_SEQ || !$("pd_ml")) return; $("pd_ml").innerHTML = renderML(r.mailerlite); if (r.mailerlite && r.mailerlite.location && $("pd_extra") && !$("pd_extra").textContent) $("pd_extra").innerHTML = ` &nbsp; 📍 ${esc(r.mailerlite.location)}`; });
   api("/api/person?only=ph&email=" + q).then(r => { if (seq !== PERSON_SEQ || !$("pd_ph")) return; $("pd_ph").innerHTML = renderPH(r.posthog); const ph = r.posthog; if (ph && $("pd_extra")) $("pd_extra").innerHTML = `${ph.location ? ` &nbsp; 📍 ${esc(ph.location)}` : ""}${ph.device ? ` &nbsp; ${esc(ph.device)}` : ""}`; });
 }
+// Click map: the live page in a frame at phone (390px) or desktop (1280px) width, with every click drawn on top.
+// Phone clicks are scaled to the frame width; desktop clicks are placed by distance from the centre (pages are centred).
+const HM = { p: null, dev: "mobile", seq: 0 };
+function openHeatmap(p) { HM.p = p; if ($("hmap").parentNode !== document.body) document.body.appendChild($("hmap")); $("hmap").classList.remove("hidden"); $("hmap_title").textContent = "Clicks: " + (p.name || p.slug); drawHeatmap(); }
+function closeHeatmap() { $("hmap").classList.add("hidden"); $("hmap_frame").src = "about:blank"; }
+async function drawHeatmap() {
+  const seq = ++HM.seq, p = HM.p, W = HM.dev === "mobile" ? 390 : 1280, H = 7000;
+  document.querySelectorAll("#hmap .seg button").forEach(b => b.classList.toggle("on", b.dataset.dev === HM.dev));
+  const stage = $("hmap_stage"), fr = $("hmap_frame"), cv = $("hmap_canvas");
+  const avail = $("hmap_body").clientWidth - 32, k = Math.min(1, avail / W);
+  stage.style.width = W + "px"; stage.style.height = H + "px"; stage.style.transform = `scale(${k})`; stage.style.marginLeft = Math.max(0, (avail - W * k) / 2) + "px"; stage.style.marginBottom = (-(1 - k) * H) + "px";
+  fr.width = W; fr.height = H; fr.style.width = W + "px"; fr.style.height = H + "px";
+  const vh = HM.dev === "mobile" ? 844 : 820, src = p.type === "external" ? p.url + (p.url.includes("?") ? "&" : "?") + "hmapvh=" + vh : `https://${p.domain || location.host}/${p.slug}/?thumb=1&hmapvh=${vh}`;
+  if (fr.dataset.src !== src + W) { fr.dataset.src = src + W; fr.src = src; }
+  cv.width = W; cv.height = H; const g = cv.getContext("2d"); g.clearRect(0, 0, W, H);
+  $("hmap_note").textContent = "Loading…";
+  const r = await api(`/api/heatmap?page=${encodeURIComponent(p.slug)}&device=${HM.dev}&days=${$("hmap_days").value}`).catch(e => ({ ok: false, error: e.message }));
+  if (seq !== HM.seq) return;
+  if (!r.ok) { $("hmap_note").textContent = r.error || "Couldn't load clicks."; return; }
+  const pts = r.points.map(q => ({ ...q, X: HM.dev === "mobile" ? q.x * W / (q.vw || W) : W / 2 + (q.x - (q.vw || W) / 2) })).filter(q => q.X >= 0 && q.X <= W);
+  const max = Math.max(1, ...pts.map(q => q.n));
+  for (const q of pts) {
+    const rad = 18 + 22 * Math.sqrt(q.n / max), a = 0.25 + 0.55 * (q.n / max);
+    const grd = g.createRadialGradient(q.X, q.y, 0, q.X, q.y, rad);
+    grd.addColorStop(0, q.rage ? `rgba(200,0,0,${a})` : `rgba(230,60,30,${a})`); grd.addColorStop(0.5, q.rage ? `rgba(200,0,0,${a / 2})` : `rgba(255,170,0,${a / 2})`); grd.addColorStop(1, "rgba(255,200,0,0)");
+    g.fillStyle = grd; g.beginPath(); g.arc(q.X, q.y, rad, 0, Math.PI * 2); g.fill();
+  }
+  $("hmap_note").textContent = r.clicks || r.rage ? `${r.clicks.toLocaleString("en-AU")} clicks${r.rage ? `, ${r.rage} rage clicks (dark red)` : ""} on ${HM.dev === "mobile" ? "phones" : "desktops"}` : `No clicks on ${HM.dev === "mobile" ? "phones" : "desktops"} yet.`;
+}
+document.querySelectorAll("#hmap .seg button").forEach(b => b.onclick = () => { HM.dev = b.dataset.dev; drawHeatmap(); });
+$("hmap_days").onchange = drawHeatmap; $("hmap_close").onclick = closeHeatmap;
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("hmap").classList.contains("hidden")) closeHeatmap(); });
 function closePerson() { $("pdrawer").classList.add("hidden"); }
 $("pdrawer_bg").onclick = closePerson; document.addEventListener("keydown", e => { if (e.key === "Escape") closePerson(); });
 async function loadLeads(bin) {

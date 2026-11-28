@@ -373,6 +373,23 @@ async function runHealth(env) {
 
 
 // ---------- Daily ledger: permanent per-page history (PostHog views/leads + Clarity behaviour) ----------
+// Click map for one page: PostHog heatmap clicks (sent by pages with heatmaps on), split into phone and desktop widths.
+// x and y come back in page pixels at the visitor's own screen width, so the admin scales them to its preview width.
+async function posthogHeatmap(env, p, device, days) {
+  if (!env.POSTHOG_PERSONAL_KEY || !env.POSTHOG_PROJECT_ID) return { ok: false, error: "PostHog not configured" };
+  const base = p.type === "external" ? String(p.url || "") : `https://${p.domain || ""}/${p.slug}/`;
+  if (!/^https:\/\/[^\s']+$/.test(base)) return { ok: false, error: "This page has no live address yet." };
+  const prefix = base.replace(/[\\%_]/g, m => "\\" + m);
+  const widths = device === "mobile" ? "viewport_width < 768" : "viewport_width >= 1024";
+  const d = Math.max(1, Math.min(90, Number(days) || 30));
+  const q = `SELECT round(x * scale_factor) AS px, round(y * scale_factor) AS py, viewport_width AS vw, type, pointer_target_fixed AS fixed, count() AS n
+    FROM heatmaps WHERE timestamp > now() - INTERVAL ${d} DAY AND current_url LIKE '${prefix}%' AND ${widths} AND type IN ('click','rageclick')
+    GROUP BY px, py, vw, type, fixed ORDER BY n DESC LIMIT 5000`;
+  const r = await fetch(`${env.POSTHOG_API_HOST || "https://us.posthog.com"}/api/projects/${env.POSTHOG_PROJECT_ID}/query/`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + env.POSTHOG_PERSONAL_KEY }, body: JSON.stringify({ query: { kind: "HogQLQuery", query: q } }) });
+  if (!r.ok) return { ok: false, error: "PostHog " + r.status + " " + (await r.text()).slice(0, 200) };
+  const rows = ((await r.json()).results || []).map(([x, y, vw, type, fixed, n]) => ({ x, y, vw, rage: type === "rageclick", fixed: !!fixed, n }));
+  return { ok: true, url: base, device, days: d, clicks: rows.filter(r => !r.rage).reduce((a, r) => a + r.n, 0), rage: rows.filter(r => r.rage).reduce((a, r) => a + r.n, 0), points: rows };
+}
 // Clarity keeps recordings 30 days and PostHog's free tier rolls off too, so every day we write one small record
 // per day to KV (ledger:YYYY-MM-DD). Nothing in it ever expires.
 const melbDate = (d = new Date(), env) => { try { const f = new Intl.DateTimeFormat("en-CA", { timeZone: (env && env.TIMEZONE) || "Australia/Melbourne", year: "numeric", month: "2-digit", day: "2-digit" }); return f.format(d); } catch (e) { return d.toISOString().slice(0, 10); } };
@@ -701,6 +718,11 @@ export default {
       if (path === "/api/ledger/run" && req.method === "POST") { const day = url.searchParams.get("day") || melbDate(new Date(Date.now() - 86400e3), env); return json({ ok: true, rec: await writeLedger(env, day, { force: true }) }); }
       if (path === "/api/lists") return json({ ok: true, provider: emailProvider(env), lists: await listLists(env, url.searchParams.get("fresh") === "1") });
       if (path === "/api/stats") return json(await posthogStats(env));
+      if (path === "/api/heatmap") {
+        const hp = await getPage(env, url.searchParams.get("page") || "");
+        if (!hp) return json({ ok: false, error: "No such page" }, 404);
+        return json(await posthogHeatmap(env, hp, url.searchParams.get("device") === "mobile" ? "mobile" : "desktop", url.searchParams.get("days")));
+      }
       if (path === "/api/health") return json(url.searchParams.get("run") === "1" ? await runHealth(env) : (await env.DB.get("health:latest", "json")) || { ok: null, checks: [] });
       if (path === "/api/snapshots") {
         const snaps = await env.DB.list({ prefix: "snap:" });
