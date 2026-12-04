@@ -383,9 +383,10 @@ async function posthogHeatmap(env, p, device, days) {
   // A page that is a domain's home page (HOME_BY_HOST) is also visited at https://host/ with no slug.
   const homes = (env.HOME_BY_HOST || "").split(",").map(x => x.trim().split("=")).filter(x => x.length === 2 && x[1].trim() === p.slug).map(x => x[0].trim()).filter(h => /^[a-z0-9.-]+$/i.test(h));
   const urlCond = [`current_url LIKE '${lit(base)}%'`, ...homes.flatMap(h => [`current_url = 'https://${h}/'`, `current_url LIKE 'https://${lit(h)}/?%'`, `current_url LIKE 'https://${lit(h)}/#%'`])].join(" OR ");
-  const widths = device === "mobile" ? "viewport_width < 768" : "viewport_width >= 1024";
+  // PostHog stores x, y and viewport_width divided by scale_factor (16), so multiply all three back to pixels.
+  const widths = device === "mobile" ? "viewport_width * scale_factor < 768" : "viewport_width * scale_factor >= 1024";
   const d = Math.max(1, Math.min(90, Number(days) || 30));
-  const q = `SELECT round(x * scale_factor) AS px, round(y * scale_factor) AS py, viewport_width AS vw, type, pointer_target_fixed AS fixed, count() AS n
+  const q = `SELECT round(x * scale_factor) AS px, round(y * scale_factor) AS py, viewport_width * scale_factor AS vw, type, pointer_target_fixed AS fixed, count() AS n
     FROM heatmaps WHERE timestamp > now() - INTERVAL ${d} DAY AND (${urlCond}) AND ${widths} AND type IN ('click','rageclick')
     GROUP BY px, py, vw, type, fixed ORDER BY n DESC LIMIT 5000`;
   const r = await fetch(`${env.POSTHOG_API_HOST || "https://us.posthog.com"}/api/projects/${env.POSTHOG_PROJECT_ID}/query/`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + env.POSTHOG_PERSONAL_KEY }, body: JSON.stringify({ query: { kind: "HogQLQuery", query: q } }) });
