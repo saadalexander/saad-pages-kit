@@ -468,6 +468,11 @@ async function readLedger(env, from, to) {
 
 
 // ---------- People: one profile per email, built from every opt-in (Saad Pages + Leadpages), MailerLite and PostHog ----------
+async function kvKeys(env, prefix) {
+  let keys = [], cursor;
+  do { const l = await env.DB.list({ prefix, limit: 1000, cursor }); keys = keys.concat(l.keys.map(k => k.name)); cursor = l.list_complete ? null : l.cursor; } while (cursor);
+  return keys;
+}
 async function kvAll(env, prefix) {
   let keys = [], cursor; 
   do { const l = await env.DB.list({ prefix, limit: 1000, cursor }); keys = keys.concat(l.keys.map(k => k.name)); cursor = l.list_complete ? null : l.cursor; } while (cursor);
@@ -756,8 +761,8 @@ export default {
       }
 
       if (path === "/api/leads") {
-        const list = await env.DB.list({ prefix: "lead:", limit: 500 });
-        const keys = list.keys.map(k => k.name).sort().reverse().slice(0, 200);
+        // Keys are lead:<ISO time>:<id>, so the newest 200 are the last 200 names once every page of the list is read.
+        const keys = (await kvKeys(env, "lead:")).sort().reverse().slice(0, 200);
         const leads = await Promise.all(keys.map(k => env.DB.get(k, "json")));
         return json({ ok: true, leads: leads.filter(Boolean), total: Number((await env.DB.get("leads:count")) || 0) });
       }
@@ -776,20 +781,24 @@ export default {
         return json({ ok: true });
       }
       if (path === "/api/leads/stats") {
-        const list = await env.DB.list({ prefix: "lead:", limit: 1000 });
-        const leads = (await Promise.all(list.keys.map(k => env.DB.get(k.name, "json")))).filter(Boolean);
-        const now = Date.now(), day = 864e5;
+        // Counts come from key names (lead:<ISO time>:<id>), so they stay exact however many leads there are.
+        // A Worker may make about 1,000 KV reads per request, so the page and source breakdowns read the newest 900 leads
+        // of the last 30 days and scale up to the 30-day total.
+        const allKeys = await kvKeys(env, "lead:"), now = Date.now(), day = 864e5;
+        const keyTs = k => Date.parse(k.slice(5, 29));
         const tzDay = ts => new Date(new Date(ts).toLocaleString("en-US", { timeZone: (env.TIMEZONE || "Australia/Melbourne") })).toDateString();
         const today = tzDay(now);
-        const inDays = n => leads.filter(l => now - Date.parse(l.ts) < n * day);
-        const d1 = leads.filter(l => tzDay(l.ts) === today), d7 = inDays(7), d30 = inDays(30);
-        const count = (arr, key) => { const m = {}; arr.forEach(l => { const k = (l[key] || "unknown").toString(); m[k] = (m[k] || 0) + 1; }); return Object.entries(m).sort((a, b) => b[1] - a[1]); };
-        const firstTs = leads.length ? Math.min(...leads.map(l => Date.parse(l.ts))) : now;
+        const k30 = allKeys.filter(k => now - keyTs(k) < 30 * day);
+        const k7 = k30.filter(k => now - keyTs(k) < 7 * day), k1 = k7.filter(k => tzDay(keyTs(k)) === today);
+        const sample = (await Promise.all(k30.sort().reverse().slice(0, 900).map(k => env.DB.get(k, "json")))).filter(Boolean);
+        const scale = sample.length ? k30.length / sample.length : 1;
+        const count = (arr, key) => { const m = {}; arr.forEach(l => { const k = (l[key] || "unknown").toString(); m[k] = (m[k] || 0) + 1; }); return Object.entries(m).map(([k, n]) => [k, Math.round(n * scale)]).sort((a, b) => b[1] - a[1]); };
+        const firstTs = allKeys.length ? Math.min(...allKeys.map(keyTs).filter(Number.isFinite)) : now;
         const daysTracked = Math.max(1, Math.ceil((now - firstTs) / day));
         // last 14 days series
-        const series = []; for (let n = 13; n >= 0; n--) { const dstr = tzDay(now - n * day); series.push({ day: dstr.slice(0, 10), n: leads.filter(l => tzDay(l.ts) === dstr).length }); }
-        return json({ ok: true, total: leads.length, today: d1.length, week: d7.length, month: d30.length, per_day_30: +(d30.length / Math.min(30, daysTracked)).toFixed(2), days_tracked: daysTracked,
-          by_page: count(d30, "page"), by_source: count(d30, "source"), by_campaign: count(d30.filter(l => l.campaign), "campaign"), by_variant: count(d30, "variant"), series });
+        const series = []; for (let n = 13; n >= 0; n--) { const dstr = tzDay(now - n * day); series.push({ day: dstr.slice(0, 10), n: k30.filter(k => tzDay(keyTs(k)) === dstr).length }); }
+        return json({ ok: true, total: allKeys.length, today: k1.length, week: k7.length, month: k30.length, per_day_30: +(k30.length / Math.min(30, daysTracked)).toFixed(2), days_tracked: daysTracked,
+          by_page: count(sample, "page"), by_source: count(sample, "source"), by_campaign: count(sample.filter(l => l.campaign), "campaign"), by_variant: count(sample, "variant"), series });
       }
       if (path === "/api/leads/leadpages") {
         const list = await env.DB.list({ prefix: "lplead:", limit: 1000 });
